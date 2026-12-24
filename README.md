@@ -1,4 +1,4 @@
-# عدّاد · Addad
+# Addad
 
 Works out travel allowances (بدلات المرور) from the inspection-visits Excel sheet and produces visit-activity reports. Plain JS, no libraries, runs entirely in the browser.
 
