@@ -61,7 +61,7 @@ const UI = (() => {
     trash: svg('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>')
   };
 
-  const logo = cls => '<svg class="logo' + (cls ? " " + cls : "") + '" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><rect class="lg-bg" x="1" y="1" width="98" height="98" rx="24"/><circle class="lg-way" cx="57" cy="38" r="18"/><path class="lg-way" d="M57 56H39a14 14 0 0 0-14 14V80"/><circle class="lg-stop" cx="57" cy="38" r="5.5"/></svg>';
+  const logo = cls => '<svg class="logo' + (cls ? " " + cls : "") + '" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="lg-bg" cx="50" cy="50" r="49"/><circle class="lg-edge" cx="50" cy="50" r="43"/><path class="lg-way" d="M50 50V77"/><path class="lg-hamza" d="M57 20c-6-4-15-1-14 5 1 5 7 6 13 4M41 36l18-7"/></svg>';
 
   let raf = 0, queued = [];
   function schedule(fn) {

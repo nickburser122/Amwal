@@ -23,7 +23,7 @@ const VIEWS = (() => {
     v.innerHTML = `<section class="import-sheet">
       <div class="start">
         <div class="start-copy">
-          <h2>كل مشوار محسوب</h2>
+          <h2>كل مليم محسوب</h2>
           <p>من ملف المرور إلى بدلات كل فرد وكشوف جاهزة للطباعة.</p>
           <button type="button" id="drop-zone" class="file-zone">
             <b>اسحب ملف المرور هنا</b>
@@ -36,7 +36,7 @@ const VIEWS = (() => {
           </div>
           <p class="private"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></svg>تتم معالجة الملفات على جهازك فقط</p>
         </div>
-        <img class="start-art" src="images/journey.svg" width="640" height="560" alt="">
+        <img class="start-art" src="images/notes.svg" width="640" height="560" alt="">
       </div>
     </section>`;
     v.querySelector("#drop-zone").onclick = () => document.getElementById("file-input").click();

@@ -55,10 +55,11 @@ h4{font-size:12px;color:var(--mu);font-weight:500;text-transform:uppercase;lette
 
 .topbar{display:flex;align-items:center;gap:14px;justify-content:space-between;margin-bottom:16px}
 .brand{display:flex;align-items:center;gap:12px;min-width:0}
-.logo{--lg-bg:#ffc83d;--lg-ln:transparent;--lg-ink:#0a3f34;--lg-stop:#0a3f34;display:block;flex:none;width:44px;height:44px;overflow:visible}
+.logo{--lg-bg:#f5b935;--lg-ln:transparent;--lg-ink:#5c0f28;--lg-hamza:#5c0f28;display:block;flex:none;width:44px;height:44px;overflow:visible}
 .logo .lg-bg{fill:var(--lg-bg);stroke:var(--lg-ln);stroke-width:1.5;transition:fill .25s,stroke .25s}
 .logo .lg-way{fill:none;stroke:var(--lg-ink);stroke-width:13;stroke-linecap:round}
-.logo .lg-stop{fill:var(--lg-stop)}
+.logo .lg-edge{fill:none;stroke:var(--lg-ink);stroke-width:5;stroke-dasharray:2.4 3.22}
+.logo .lg-hamza{fill:none;stroke:var(--lg-hamza);stroke-width:5.5;stroke-linecap:round;stroke-linejoin:round}
 .brand .logo{width:44px;height:44px}
 .brand>div{min-width:0}
 .brand h1{font-size:22px;line-height:1.1}
@@ -802,11 +803,11 @@ button.tag:hover{filter:brightness(.96)}
 }
 .r-page{width:210mm;height:297mm;padding:13mm 14mm 10mm;background:#fff;color:#151515;font:400 9.6pt/1.45 "Readex Pro",Tahoma,sans-serif;display:flex;flex-direction:column;overflow:hidden;break-after:page;page-break-after:always;direction:rtl;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .r-page:last-child{break-after:auto;page-break-after:auto}
-.r-body{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column}
+.r-body{flex:1;min-height:0;display:flex;flex-direction:column}
 .r-head{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding-bottom:9px;border-bottom:1.6pt solid #151515;margin-bottom:12px;position:relative}
 .r-head::after{content:"";position:absolute;inset-inline:0;bottom:-4pt;border-bottom:.5pt solid #151515}
 .r-org{display:flex;align-items:center;gap:9px}
-.r-org .logo{--lg-bg:#fff;--lg-ln:#bdbdbd;--lg-ink:#151515;--lg-stop:#0b6b55;width:38px;height:38px}
+.r-org .logo{--lg-bg:#fff;--lg-ln:#bdbdbd;--lg-ink:#151515;--lg-hamza:#8a1a3f;width:38px;height:38px}
 .r-org .logo *{transition:none}
 .r-org b{display:block;font-size:10.5pt;font-weight:600;line-height:1.25}
 .r-org span{font-size:8.5pt;color:#555}

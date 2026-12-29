@@ -34,7 +34,10 @@ const REPORT = (() => {
     return s + " لا غير";
   }
 
-  const ROWS_FIRST = 24, ROWS_CONT = 31, CLOSE_ROWS = 8, SUM_FIRST = 18, SUM_CONT = 28;
+  // Space kept free on every page: printers round borders and text slightly differently from the screen.
+  const SAFE = 14;
+  // Compares real positions: scrollHeight never drops below the box height, so it cannot tell how full a page is.
+  const full = body => !!body.clientHeight && !!body.lastElementChild && body.lastElementChild.getBoundingClientRect().bottom > body.getBoundingClientRect().bottom - SAFE;
   const amt = a => a == null ? '<span class="r-nil">غير محدد</span>' : fm2(a);
 
   function refNo(R) {
@@ -44,77 +47,102 @@ const REPORT = (() => {
   }
 
   function header(st, title, sub, ref) {
-    return '<header class="r-head"><div class="r-org">' + UI.logo() + '<div><b>' + esc(st.org.name) + "</b><span>" + esc(st.org.branch) + '</span></div></div><div class="r-title"><h1>' + esc(title) + "</h1><p>" + esc(sub) + '</p></div><div class="r-meta"><div><span>رقم المرجع</span><b>' + esc(ref) + '</b></div><div><span>تاريخ الإصدار</span><b>' + UI.dlabel(UI.today()) + "</b></div></div></header>";
+    return '<header class="r-head"><div class="r-org">' + UI.logo() + '<div><b>' + esc(st.org.name) + "</b><span>" + esc(st.org.branch) + '</span></div></div><div class="r-title"><h1>' + esc(title) + "</h1><p>" + esc(sub) + '</p></div><div class="r-meta"><div><span>رقم المرجع</span><b class="r-ref-latin">' + esc(ref) + '</b></div><div><span>تاريخ الإصدار</span><b>' + UI.dlabel(UI.today()) + "</b></div></div></header>";
   }
   const footer = (st, n, tot) => '<footer class="r-foot"><span>' + esc(st.org.name) + " · " + esc(st.org.branch) + "</span><span>صفحة " + n + " من " + tot + "</span></footer>";
   const signs = (list, extra) => '<div class="r-signs">' + [...(extra ? [extra] : []), ...list.filter(Boolean)].map(s => '<div><span>' + esc(s) + "</span><i></i><small>الاسم: ............................</small></div>").join("") + "</div>";
 
-  function summaryPages(R, st, period, ref) {
-    const t = R.persons.reduce((o, p) => { for (const k in p.k) o[k] += p.k[k]; o.n += p.items.length; o.car += p.car; o.miss += p.miss; o.est += p.est; return o; }, { travel: 0, class: 0, service: 0, allow: 0, n: 0, car: 0, miss: 0, est: 0 });
-    const chunks = [];
-    let i = 0;
-    while (i < R.persons.length || !chunks.length) { const size = chunks.length ? SUM_CONT : SUM_FIRST; chunks.push(R.persons.slice(i, i + size)); i += size; }
-    const lastRoom = (chunks.length === 1 ? SUM_FIRST : SUM_CONT) - chunks[chunks.length - 1].length;
-    const closeSeparate = lastRoom < 9;
-    const pages = [];
-    let idx = 0;
-    const thead = '<thead><tr><th class="c-n">م</th><th>الاسم</th><th>الدرجة</th><th class="c-r">الزيارات</th><th class="c-r">انتقال</th><th class="c-r">داخلي</th><th class="c-r">سيرفيس</th><th class="c-r">بدل سفر</th><th class="c-r">الإجمالي</th><th class="c-sig">التوقيع</th></tr></thead>';
-    const tfoot = '<tfoot><tr><td colspan="3">الإجمالي العام</td><td class="c-r">' + t.n + '</td><td class="c-r">' + fm2(t.travel) + '</td><td class="c-r">' + fm2(t.class) + '</td><td class="c-r">' + fm2(t.service) + '</td><td class="c-r">' + fm2(t.allow) + '</td><td class="c-r">' + fm2(R.total) + "</td><td></td></tr></tfoot>";
-    const closing = '<div class="r-close"><div class="r-words"><span>المبلغ الإجمالي</span><b>' + fm2(R.total) + " جنيه</b><p>" + tafqit(R.total) + "</p></div>" + (t.miss ? '<p class="r-warn">ملاحظة: يوجد ' + t.miss + " بند بلا سعر محدد ولم يُحتسب ضمن الإجمالي.</p>" : "") + (t.est ? '<p class="r-warn">ملاحظة: يوجد ' + t.est + " بند انتقال بين جهتين في مدينتين محسوب بسعر تقديري إلى أن يُحدَّد سعر الخط.</p>" : "") + signs(st.org.signs) + "</div>";
-    chunks.forEach((ch, ci) => {
-      let h = '<section class="r-page">' + header(st, st.org.title, period + (ci ? " · تابع" : ""), ref) + '<div class="r-body">';
-      if (ci === 0) {
-        h += '<div class="r-kpis"><div><span>عدد الزيارات</span><b>' + R.visits.length + "</b></div><div><span>عدد الأفراد</span><b>" + R.persons.length + "</b></div><div><span>مشاركات بالسيارة</span><b>" + t.car + " <small>من " + t.n + '</small></b></div><div class="hero"><span>إجمالي المستحق</span><b>' + fm2(R.total) + " <small>جنيه</small></b></div></div>";
-        h += '<div class="r-break">' + [["انتقال ذهاب وعودة", t.travel], ["بدل داخلي", t.class], ["سيرفيس دمنهور", t.service], ["بدل سفر بالسيارة", t.allow]].map(([l, a]) => "<div><span>" + l + "</span><b>" + fm2(a) + '</b><i style="--w:' + (R.total ? Math.round(a / R.total * 100) : 0) + '%"></i></div>').join("") + "</div>";
+  async function fontsReady() {
+    if (!document.fonts || !document.fonts.load) return;
+    await Promise.all([400, 500, 600, 700].map(w => document.fonts.load(w + ' 12px "Readex Pro"', "أب12").catch(() => {})));
+    await document.fonts.ready;
+  }
+
+  function measureHost() {
+    let h = document.getElementById("act-measure");
+    if (!h) { h = document.createElement("div"); h.id = "act-measure"; document.body.appendChild(h); }
+    return h;
+  }
+
+  // Lays rows out on real A4 pages and breaks where the page is actually full, so no row is ever clipped.
+  // groups: rows that must stay together. carry(i) / sub(i): rows shown around a break placed before group i.
+  function paginate(st, arabic, o) {
+    const host = measureHost(), pages = [];
+    host.innerHTML = "";
+    let body, tb, tf, n;
+    const digits = el => { if (arabic) arabicDigits(el); };
+    const over = () => full(body);
+    const newPage = () => {
+      const page = document.createElement("section");
+      page.className = "r-page";
+      page.innerHTML = o.head(pages.length > 0) + '<div class="r-body"></div>' + footer(st, 888, 888);
+      host.appendChild(page);
+      digits(page);
+      body = page.querySelector(".r-body");
+      pages.push(page);
+    };
+    const append = html => { body.insertAdjacentHTML("beforeend", html); digits(body.lastElementChild); };
+    const openTable = i => {
+      append('<table class="r-tbl ' + o.cls + '">' + o.thead + "<tbody>" + (i ? o.carry(i) : "") + "</tbody><tfoot></tfoot></table>");
+      tb = body.querySelector("tbody"); tf = body.querySelector("tfoot"); n = 0;
+    };
+    const setFoot = (html, sub) => { tf.className = sub ? "sub" : ""; tf.innerHTML = html; digits(tf); };
+    const add = i => {
+      const from = tb.children.length;
+      tb.insertAdjacentHTML("beforeend", o.groups[i]);
+      const rows = [...tb.children].slice(from);
+      rows.forEach(digits);
+      if (i === o.groups.length - 1) setFoot(o.foot); else setFoot(o.sub(i + 1), true);
+      return rows;
+    };
+    newPage();
+    append(o.intro);
+    openTable(0);
+    if (!o.groups.length) setFoot(o.foot);
+    for (let i = 0; i < o.groups.length; i++) {
+      const rows = add(i);
+      if (over() && n) {
+        rows.forEach(r => r.remove());
+        setFoot(o.sub(i), true);
+        newPage();
+        openTable(i);
+        add(i);
       }
-      h += '<table class="r-tbl r-sum">' + thead + "<tbody>" + ch.map(p => { idx++; return '<tr><td class="c-n">' + idx + "</td><td><b>" + esc(p.name) + "</b></td><td>" + ENG.clsLabel(p, CLS) + '</td><td class="c-r">' + p.items.length + '</td><td class="c-r">' + fm2(p.k.travel) + '</td><td class="c-r">' + fm2(p.k.class) + '</td><td class="c-r">' + fm2(p.k.service) + '</td><td class="c-r">' + fm2(p.k.allow) + '</td><td class="c-r"><b>' + fm2(p.sum) + "</b>" + (p.miss ? '<small class="r-nil">+' + p.miss + " بلا سعر</small>" : "") + '</td><td class="c-sig"></td></tr>'; }).join("") + "</tbody>" + (ci === chunks.length - 1 ? tfoot : "") + "</table>";
-      if (ci === chunks.length - 1 && !closeSeparate) h += closing;
-      h += "</div>";
-      pages.push(h);
-    });
-    if (closeSeparate) pages.push('<section class="r-page">' + header(st, st.org.title, period + " · تابع", ref) + '<div class="r-body">' + closing + "</div>");
+      n++;
+    }
+    append(o.closing);
+    if (over()) { body.lastElementChild.remove(); newPage(); append(o.closing); }
+    host.innerHTML = "";
     return pages;
   }
 
-  function personPages(P, st, period, ref) {
+  function summaryPages(R, st, period, ref, arabic) {
+    const t = R.persons.reduce((o, p) => { for (const k in p.k) o[k] += p.k[k]; o.n += p.items.length; o.car += p.car; o.miss += p.miss; o.est += p.est; return o; }, { travel: 0, class: 0, service: 0, allow: 0, n: 0, car: 0, miss: 0, est: 0 });
+    const thead = '<thead><tr><th class="c-n">م</th><th>الاسم</th><th>الدرجة</th><th class="c-r">الزيارات</th><th class="c-r">انتقال</th><th class="c-r">داخلي</th><th class="c-r">سيرفيس</th><th class="c-r">بدل سفر</th><th class="c-r">الإجمالي</th><th class="c-sig">التوقيع</th></tr></thead>';
+    const foot = '<tr><td colspan="3">الإجمالي العام</td><td class="c-r">' + t.n + '</td><td class="c-r">' + fm2(t.travel) + '</td><td class="c-r">' + fm2(t.class) + '</td><td class="c-r">' + fm2(t.service) + '</td><td class="c-r">' + fm2(t.allow) + '</td><td class="c-r">' + fm2(R.total) + "</td><td></td></tr>";
+    const closing = '<div class="r-close"><div class="r-words"><span>المبلغ الإجمالي</span><b>' + fm2(R.total) + " جنيه</b><p>" + tafqit(R.total) + "</p></div>" + (t.miss ? '<p class="r-warn">ملاحظة: يوجد ' + t.miss + " بند بلا سعر محدد ولم يُحتسب ضمن الإجمالي.</p>" : "") + (t.est ? '<p class="r-warn">ملاحظة: يوجد ' + t.est + " بند انتقال بين جهتين في مدينتين محسوب بسعر تقديري إلى أن يُحدَّد سعر الخط.</p>" : "") + signs(st.org.signs) + "</div>";
+    const intro = '<div><div class="r-kpis"><div><span>عدد الزيارات</span><b>' + R.visits.length + "</b></div><div><span>عدد الأفراد</span><b>" + R.persons.length + "</b></div><div><span>مشاركات بالسيارة</span><b>" + t.car + " <small>من " + t.n + '</small></b></div><div class="hero"><span>إجمالي المستحق</span><b>' + fm2(R.total) + " <small>جنيه</small></b></div></div>" + '<div class="r-break">' + [["انتقال ذهاب وعودة", t.travel], ["بدل داخلي", t.class], ["سيرفيس دمنهور", t.service], ["بدل سفر بالسيارة", t.allow]].map(([l, a]) => "<div><span>" + l + "</span><b>" + fm2(a) + '</b><i style="--w:' + (R.total ? Math.round(a / R.total * 100) : 0) + '%"></i></div>').join("") + "</div></div>";
+    const groups = R.persons.map((p, i) => '<tr><td class="c-n">' + (i + 1) + "</td><td><b>" + esc(p.name) + "</b></td><td>" + ENG.clsLabel(p, CLS) + '</td><td class="c-r">' + p.items.length + '</td><td class="c-r">' + fm2(p.k.travel) + '</td><td class="c-r">' + fm2(p.k.class) + '</td><td class="c-r">' + fm2(p.k.service) + '</td><td class="c-r">' + fm2(p.k.allow) + '</td><td class="c-r"><b>' + fm2(p.sum) + "</b>" + (p.miss ? '<small class="r-nil">+' + p.miss + " بلا سعر</small>" : "") + '</td><td class="c-sig"></td></tr>');
+    return paginate(st, arabic, { cls: "r-sum", head: cont => header(st, st.org.title, period + (cont ? " · تابع" : ""), ref), intro, thead, groups, foot, closing, carry: () => "", sub: () => "" });
+  }
+
+  function personPages(P, st, period, ref, arabic) {
     const all = [...P.items].sort((a, b) => a.v.d < b.v.d ? -1 : a.v.d > b.v.d ? 1 : a.v.ent.localeCompare(b.v.ent, "ar"));
     const items = all.filter(it => it.ls.length);
-    const chunks = [[]];
-    let room = ROWS_FIRST;
-    for (const it of items) {
-      const n = it.ls.length;
-      if (n > room) { chunks.push([]); room = ROWS_CONT; }
-      chunks[chunks.length - 1].push(it);
-      room -= n;
-    }
-    const closeSeparate = room < CLOSE_ROWS;
+    const unlisted = all.filter(it => !it.ls.length), inRoute = unlisted.filter(it => it.route).length, noDue = unlisted.length - inRoute;
     const nLines = items.reduce((s, it) => s + it.ls.length, 0);
-    const carry = [];
-    let run = 0;
-    chunks.forEach(ch => { for (const it of ch) run += it.sum; carry.push(run); });
+    const before = [0];
+    for (const it of items) before.push(before[before.length - 1] + it.sum);
     const thead = '<thead><tr><th class="c-n">م</th><th class="c-date">التاريخ</th><th>البيان</th><th>التفصيل</th><th class="c-r">المبلغ</th></tr></thead>';
-    const closing = '<div class="r-close"><div class="r-words"><span>صافي المستحق</span><b>' + fm2(P.sum) + " جنيه</b><p>" + tafqit(P.sum) + "</p></div>" + (P.miss ? '<p class="r-warn">ملاحظة: ' + P.miss + " بند بلا سعر محدد ولم يُحتسب.</p>" : "") + (P.est ? '<p class="r-warn">ملاحظة: يوجد ' + P.est + " بند انتقال بين جهتين في مدينتين محسوب بسعر تقديري إلى أن يُحدَّد سعر الخط.</p>" : "") + '<p class="r-decl">أقر بصحة البيانات الواردة أعلاه وأن الانتقالات تمت فعلياً لأداء أعمال رسمية.</p>' + signs(st.org.signs, "توقيع المستحق") + "</div>";
-    let seq = 0;
-    const pages = chunks.map((ch, ci) => {
-      let h = '<section class="r-page">' + header(st, "كشف بدل انتقال · " + P.name, period + (ci ? " · تابع" : ""), ref) + '<div class="r-body">';
-      if (ci === 0) h += '<div class="r-person"><div class="big"><span>الاسم</span><b>' + esc(P.name) + "</b></div><div><span>الدرجة</span><b>" + ENG.clsLabel(P, CLS) + "</b></div><div><span>الزيارات</span><b>" + all.length + "</b></div><div><span>بسيارة الهيئة</span><b>" + P.car + "</b></div><div><span>المسافة</span><b>" + UI.fm(P.km) + " <small>كم</small></b></div></div>";
-      h += '<table class="r-tbl r-stmt">' + thead + "<tbody>";
-      if (ci > 0) h += '<tr class="r-carry"><td colspan="4">رصيد منقول من الصفحة السابقة</td><td class="c-r">' + fm2(carry[ci - 1]) + "</td></tr>";
-      for (const it of ch) {
-        seq++;
-        it.ls.forEach((l, i) => {
-          h += '<tr class="' + (i ? "cont" : "first") + '">' + (i === 0 ? '<td class="c-n" rowspan="' + it.ls.length + '">' + seq + '</td><td class="c-date" rowspan="' + it.ls.length + '"><b>' + UI.dlabel(it.v.d) + "</b><small>" + UI.wday(it.v.d) + (it.v.g ? " · " + esc(it.v.g) : "") + "</small></td>" : "") + '<td class="c-t">' + esc(l.t) + '</td><td class="r-note">' + esc(l.note || "") + '</td><td class="c-r">' + amt(l.a) + "</td></tr>";
-        });
-      }
-      h += "</tbody>";
-      if (ci < chunks.length - 1) h += '<tfoot class="sub"><tr><td colspan="4">يُنقل إلى الصفحة التالية</td><td class="c-r">' + fm2(carry[ci]) + "</td></tr></tfoot>";
-      else h += '<tfoot><tr><td colspan="4">الإجمالي · ' + all.length + " زيارة · " + nLines + ' بند</td><td class="c-r">' + fm2(P.sum) + "</td></tr></tfoot>";
-      h += "</table>";
-      if (ci === chunks.length - 1 && !closeSeparate) h += closing;
-      return h + "</div>";
+    const closing = '<div class="r-close"><div class="r-words"><span>صافي المستحق</span><b>' + fm2(P.sum) + " جنيه</b><p>" + tafqit(P.sum) + "</p></div>" + (P.miss ? '<p class="r-warn">ملاحظة: ' + P.miss + " بند بلا سعر محدد ولم يُحتسب.</p>" : "") + (P.est ? '<p class="r-warn">ملاحظة: يوجد ' + P.est + " بند انتقال بين جهتين في مدينتين محسوب بسعر تقديري إلى أن يُحدَّد سعر الخط.</p>" : "") + (unlisted.length ? '<p class="r-decl">زيارات بلا صف مستقل: ' + [inRoute ? inRoute + " ضمن خط سير مجمّع" : "", noDue ? noDue + " بلا مبلغ مستحق" : ""].filter(Boolean).join(" · ") + ".</p>" : "") + '<p class="r-decl">أقر بصحة البيانات الواردة أعلاه وأن الانتقالات تمت فعلياً لأداء أعمال رسمية.</p>' + signs(st.org.signs, "توقيع المستحق") + "</div>";
+    const intro = '<div class="r-person"><div class="big"><span>الاسم</span><b>' + esc(P.name) + "</b></div><div><span>الدرجة</span><b>" + ENG.clsLabel(P, CLS) + "</b></div><div><span>الزيارات</span><b>" + all.length + "</b></div><div><span>بسيارة الهيئة</span><b>" + P.car + "</b></div><div><span>المسافة</span><b>" + UI.fm(P.km) + " <small>كم</small></b></div></div>";
+    const groups = items.map((it, gi) => it.ls.map((l, i) => '<tr class="' + (i ? "cont" : "first") + '">' + (i === 0 ? '<td class="c-n" rowspan="' + it.ls.length + '">' + (gi + 1) + '</td><td class="c-date" rowspan="' + it.ls.length + '"><b>' + UI.dlabel(it.v.d) + "</b><small>" + UI.wday(it.v.d) + (it.v.g ? " · " + esc(it.v.g) : "") + "</small></td>" : "") + '<td class="c-t">' + esc(l.t) + '</td><td class="r-note">' + esc(l.note || "") + '</td><td class="c-r">' + amt(l.a) + "</td></tr>").join(""));
+    return paginate(st, arabic, {
+      cls: "r-stmt", head: cont => header(st, "كشف بدل انتقال · " + P.name, period + (cont ? " · تابع" : ""), ref), intro, thead, groups, closing,
+      carry: i => '<tr class="r-carry"><td colspan="4">رصيد منقول من الصفحة السابقة</td><td class="c-r">' + fm2(before[i]) + "</td></tr>",
+      sub: i => '<tr><td colspan="4">يُنقل إلى الصفحة التالية</td><td class="c-r">' + fm2(before[i]) + "</td></tr>",
+      foot: '<tr><td colspan="4">الإجمالي · ' + all.length + " زيارة · " + nLines + ' بند</td><td class="c-r">' + fm2(P.sum) + "</td></tr>"
     });
-    if (closeSeparate) pages.push('<section class="r-page">' + header(st, "كشف بدل انتقال · " + P.name, period + " · تابع", ref) + '<div class="r-body">' + closing + "</div>");
-    return pages;
   }
 
   const AR_DIG = "٠١٢٣٤٥٦٧٨٩";
@@ -135,16 +163,15 @@ const REPORT = (() => {
     const R2 = { ...R, persons: people, visits: [...vs], items, total: people.reduce((s, p) => s + p.sum, 0) };
     const ref = refNo(R2);
     let pages = [];
-    if (opts.summary) pages = pages.concat(summaryPages(R2, st, period, ref));
-    if (opts.statements) for (const p of people) pages = pages.concat(personPages(p, st, period, ref));
+    if (opts.summary) pages = pages.concat(summaryPages(R2, st, period, ref, opts.arabic));
+    if (opts.statements) for (const p of people) pages = pages.concat(personPages(p, st, period, ref, opts.arabic));
     const tot = pages.length;
-    return { html: pages.map((p, i) => p + footer(st, i + 1, tot) + "</section>").join(""), pages: tot, ref };
+    return { html: pages.map((p, i) => { p.querySelector(".r-foot").outerHTML = footer(st, i + 1, tot); return p.outerHTML; }).join(""), pages: tot, ref };
   }
 
   function render(host, R, opts) {
     const out = build(R, opts);
     host.innerHTML = out.html;
-    host.querySelectorAll(".r-meta b").forEach(b => { if (/^ADD-/.test(b.textContent)) b.classList.add("r-ref-latin"); });
     if (opts.arabic) arabicDigits(host);
     return out;
   }
@@ -154,6 +181,7 @@ const REPORT = (() => {
     let host = document.getElementById("report");
     if (!host) { host = document.createElement("div"); host.id = "report"; document.body.appendChild(host); }
     const o = { summary: true, statements: true, people: [], arabic: !!S.settings.org.arabicDigits, ...opts };
+    await fontsReady();
     const out = render(host, R, o);
     document.body.classList.add("printing");
     const prevTitle = document.title;
@@ -162,7 +190,6 @@ const REPORT = (() => {
     addEventListener("afterprint", done);
     const imgs = [...host.querySelectorAll("img")];
     await Promise.all(imgs.map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })));
-    if (document.fonts && document.fonts.ready) await document.fonts.ready;
     setTimeout(() => print(), 60);
     return out;
   }
@@ -181,7 +208,8 @@ const REPORT = (() => {
     const pagesEl = m.querySelector("#rp-pages");
     let zoom = UI.mobile() ? .42 : .62;
     const fit = () => { const w = m.querySelector(".rp-scroll").clientWidth - 24; const base = w / (210 * 3.78); zoom = Math.max(.3, Math.min(1, base)); pagesEl.style.setProperty("--z", zoom); };
-    const refresh = UI.debounce(() => {
+    const refresh = UI.debounce(async () => {
+      await fontsReady();
       const out = render(pagesEl, R, o);
       m.querySelector("#rp-info").textContent = out.pages + " صفحة · A4";
       m.querySelector("#rp-go").disabled = !o.summary && !o.statements;
@@ -202,5 +230,5 @@ const REPORT = (() => {
     addEventListener("resize", fit);
   }
 
-  return { dialog, printReport, tafqit, header, footer, arabicDigits };
+  return { dialog, printReport, tafqit, header, footer, arabicDigits, fontsReady, measureHost, full };
 })();

@@ -77,7 +77,7 @@ function applyTheme() {
   const t = S.theme === "system" ? (darkMq.matches ? "dark" : "light") : S.theme;
   document.documentElement.dataset.theme = t;
   const tc = document.querySelector('meta[name="theme-color"]');
-  if (tc) tc.content = t === "dark" ? "#0a332b" : "#0a4a3d";
+  if (tc) tc.content = t === "dark" ? "#560f29" : "#7a1535";
   const b = document.getElementById("theme-btn");
   if (b) { b.innerHTML = UI.icons[S.theme === "system" ? "auto" : S.theme === "dark" ? "moon" : "sun"]; b.title = { system: "المظهر: تلقائي", dark: "المظهر: داكن", light: "المظهر: فاتح" }[S.theme]; b.setAttribute("aria-label", b.title); }
 }
@@ -238,9 +238,9 @@ if (location.protocol === "https:") {
   mark.onload = () => {
     const c = document.createElement("canvas"), g = c.getContext("2d");
     c.width = c.height = 180;
-    g.fillStyle = "#ffc83d";
+    g.fillStyle = "#7a1535";
     g.fillRect(0, 0, 180, 180);
-    g.drawImage(mark, 0, 0, 180, 180);
+    g.drawImage(mark, 14, 14, 152, 152);
     const l = document.createElement("link");
     l.rel = "apple-touch-icon";
     l.href = c.toDataURL("image/png");

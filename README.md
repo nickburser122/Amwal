@@ -1,6 +1,6 @@
-# Mishwar · مشوار
+# Amwal · أموال
 
-Formerly Addad (عدّاد).
+Formerly Mishwar (مشوار) and Addad (عدّاد).
 
 Works out travel allowances (بدلات المرور) from the inspection-visits Excel sheet and produces visit-activity reports. Plain JS, no libraries, runs entirely in the browser.
 
@@ -8,7 +8,7 @@ Works out travel allowances (بدلات المرور) from the inspection-visits
 
 Open `index.html` directly with the entire folder present. All fonts (Readex Pro, OFL), scripts and images are local. On HTTPS, `offline.js` caches the application after a successful first visit. Bump its version on each release. Nothing is sent to a server for processing. Existing storage keys below are retained. No new public URL.
 
-- `css/identity.css` provides screen styles inside `@media screen`; print pagination is unchanged. The price appendix now gives dated return fares alongside dated one-way fares.
+- `css/identity.css` provides screen styles inside `@media screen`; print styles live in `css/style.css`. The price appendix now gives dated return fares alongside dated one-way fares.
 - `js/stats.js`: Alt+5 opens monthly car use. The numerator for days per car visit is the calendar span selected (default: first through last uploaded visit, clipped to selected months). Mixed visits count once if a matching car activity remains. The gap statistic averages elapsed days between distinct usage dates in each month. No vehicle identity is present in the source. Alt+6 compares current counts and competition ranks with the whole upload including excluded activities. Both tables export XLSX.
 - All 23 built-in city fares use the previous rate through 2026-12-09 and the revised rate from 2026-12-10 (10 December is the first day at the new rate). Existing or legacy workbook scalar fares equal to the previous defaults are upgraded; other custom prices and timelines remain authoritative. New backup workbooks mark the settings version to preserve intentional single-rate overrides.
 - Arabic matching normalizes presentation forms, diacritics, digits and spacing. Search supports reordered terms and small typos. Entity labels are not rewritten. Building identifiers preserve known shared sites.
@@ -53,7 +53,7 @@ All costing is done per person per day by `dayPlans()` in `js/engine.js`; stops 
 - Optional: cost by purpose, cost by month, and the table of prices used.
 
 ## What's new (v3)
-- **Road-sign palette:** highway green, road-marking yellow and white. The screen colours for both themes are CSS variables at the top of `css/identity.css`; headings use Reem Kufi (`fonts/kufi.ttf`, OFL) and all other text uses Readex Pro.
+- **Banknote palette:** burgundy, note pink, coin gold and a little note blue. The screen colours for both themes are CSS variables at the top of `css/identity.css`; headings use Rakkas (`fonts/rakkas.ttf`, OFL) and all other text uses Readex Pro.
 - **Unified filter board:** replaces the people tabs and the lenses. Every category appears as a row of chips: الغرض · الانتقال · النطاق · الأفراد · المبلغ · نوع البند · نوع الجهة · المسافة · المدينة · الجهة.
   - Within a group, picks combine as **any of** (OR). Across groups they combine as **all of** (AND). You can pick one category, several, or some of each.
   - Each chip shows a live facet count: how many visits you would get if you added it. Chips that would give no results are dimmed.
@@ -67,10 +67,16 @@ All costing is done per person per day by `dayPlans()` in `js/engine.js`; stops 
   - Cost appears only as a **note**: the estimated total at current prices, a breakdown, and a statement of the calculation basis. It says clearly that prices change and that the note is not a payment document. An optional "prices used" table can be added.
   - Live A4 preview with automatic pagination: tables continue across pages, and short tables are not split. Export to **PDF** (print) or **XLSX** (one sheet per section). Your options are remembered.
 
-## Identity (v4)
-- The mark is the letter م drawn as a road loop with a stop at its centre. `UI.logo()` builds it, `index.html` inlines it for the header, and `images/logo.svg` is the favicon. Over HTTPS, `js/app.js` draws the apple-touch icon from that SVG.
-- Printed reports use the same mark at the same size in fixed print colours: white tile, black road, green stop.
-- Illustrations: `images/journey.svg` (start screen), `route.svg` (total card), `fleet.svg` (car visits), `podium.svg` (ranking), `empty.svg` (no results).
+## Statement pagination
+- `REPORT` lays every statement and summary row out on a real A4 page and breaks where the page is full. It used to assume a fixed number of rows per page, so taller rows pushed the last ones under the footer, where they were hidden while the total still counted them.
+- A visit's lines stay together, and each page carries its running balance to the next.
+- Visits without a row of their own (merged into a route, or nothing due) are counted in a note above the signatures.
+- Open `tests/print.html` in a browser after changing print styles. It checks for missing or cut-off rows, half-empty pages, and that the printed rows add up to the total. Results are in the console.
+
+## Identity (v5)
+- The mark is a gold coin with a milled edge carrying أ, the first letter of the name. `UI.logo()` builds it, `index.html` inlines it for the header, and `images/logo.svg` is the favicon. Over HTTPS, `js/app.js` draws the apple-touch icon from that SVG.
+- Printed reports use the same mark at the same size in fixed print colours: white coin, black letter, burgundy hamza.
+- Illustrations: `images/notes.svg` (start screen), `rosette.svg` (total card), `guilloche.svg` (header edge), `fleet.svg` (car visits), `podium.svg` (ranking), `empty.svg` (no results).
 - Storage keys, export file names and the `ADD-` reference prefix keep their original names so saved data and references stay compatible.
 
 ## Polish & fixes (v3.1)
@@ -96,7 +102,7 @@ One sheet with the header row `اليوم | جهة المرور | الغرض م�
 localStorage only: `addad2.settings` (now also `internalOnce`, `chainTrips`, `mergeTrips`, `hideZero`, `pairs`, `branchService`, and entity location IDs), `addad2.data`, `addad3.ui` (filters, view, exclusions), `addad3.act` (report options), `addad2.theme`. Old `sel` people tabs are migrated into the people filter.
 
 ## Files
-`index.html` · `css/style.css` · `js/{data,xlsx,ui,timeline,engine,picker,filters,io,report,activity,views,app}.js` · `images/` · `tests/sanity.js` (`node tests/sanity.js`: real-tariff scenarios and invariants for the cost rules) · `tests/ui.js` (`npm i --no-save jsdom` then `node tests/ui.js`: boots the real app and drives settings, editor, import/export, reports)
+`index.html` · `css/style.css` · `js/{data,xlsx,ui,timeline,engine,picker,filters,io,report,activity,views,app}.js` · `images/` · `tests/sanity.js` (`node tests/sanity.js`: real-tariff scenarios and invariants for the cost rules) · `tests/ui.js` (`npm i --no-save jsdom` then `node tests/ui.js`: boots the real app and drives settings, editor, import/export, reports) · `tests/print.html` (print layout, runs in a browser)
 
 ## Not yet
 - Old `.xls` format (save as xlsx).

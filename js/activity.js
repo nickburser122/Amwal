@@ -208,14 +208,8 @@ const ACT = (() => {
     return B;
   }
 
-  function measureHost() {
-    let h = document.getElementById("act-measure");
-    if (!h) { h = document.createElement("div"); h.id = "act-measure"; document.body.appendChild(h); }
-    return h;
-  }
-
   function paginate(B, head, st) {
-    const host = measureHost();
+    const host = REPORT.measureHost();
     host.innerHTML = "";
     const pages = [];
     let page, body;
@@ -227,7 +221,7 @@ const ACT = (() => {
       body = page.querySelector(".r-body");
       pages.push(page);
     };
-    const over = () => body.scrollHeight > body.clientHeight + 1;
+    const over = () => REPORT.full(body);
     newPage();
     for (const b of B) {
       if (b.t === "html") {
@@ -258,7 +252,7 @@ const ACT = (() => {
           tb.insertAdjacentHTML("beforeend", b.rows[i]); i++;
         }
         if (i >= b.rows.length) {
-          if (tf) { tf.style.display = ""; if (over() && added > 1) { tf.style.display = "none"; tb.lastElementChild.remove(); i--; } else break; }
+          if (tf) { tf.style.display = ""; if (over() && added === 1 && body.children.length > 1) { sec.remove(); i--; newPage(); continue; } if (over() && added > 1) { tf.style.display = "none"; tb.lastElementChild.remove(); i--; } else break; }
           else break;
         }
         cont = true;
@@ -282,7 +276,7 @@ const ACT = (() => {
     const head = cont => REPORT.header(st, o.title || "تقرير نشاط المرور", period + (cont ? " · تابع" : ""), ref);
     const B = blocks(R, C, o, st);
     B.unshift({ t: "html", html: scopeBox });
-    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    await REPORT.fontsReady();
     const out = paginate(B, head, st);
     return { ...out, R, C, period, scope, ref };
   }

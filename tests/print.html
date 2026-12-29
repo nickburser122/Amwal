@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta charset="utf-8">
+<title>Print test</title>
+<!-- Open in a browser: lays out the real statements and checks that no row is cut off. Saved data is not read or changed. -->
+<link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="../css/identity.css">
+<style>#report{display:block!important}#app{display:none}</style>
+<script>
+Storage.prototype.getItem = () => null;
+Storage.prototype.setItem = () => {};
+window.print = () => {};
+</script>
+</head>
+<body>
+<div id="app">
+  <p id="file-info"></p><div id="top-actions"></div><nav id="main-tabs"></nav>
+  <section id="filter-bar"></section><main id="view"></main><input type="file" id="file-input">
+</div>
+<script src="../js/data.js"></script>
+<script src="../js/xlsx.js"></script>
+<script src="../js/ui.js"></script>
+<script src="../js/timeline.js"></script>
+<script src="../js/engine.js"></script>
+<script src="../js/picker.js"></script>
+<script src="../js/filters.js"></script>
+<script src="../js/io.js"></script>
+<script src="../js/report.js"></script>
+<script src="../js/activity.js"></script>
+<script src="../js/views.js"></script>
+<script src="../js/stats.js"></script>
+<script src="../js/app.js"></script>
+<script>
+(async () => {
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  let bad = 0;
+  const check = (name, ok, info) => { if (!ok) bad++; console.log((ok ? "PASS " : "FAIL ") + name + (info ? " · " + info : "")); };
+  const ents = ["كفر الدوار طلاب", "ابو حمص", "مستشفى رشيد العام والعيادات الخارجية", "ايتاي البارود", "حوش عيسى", "الدلنجات"];
+  const team = Object.values(S.settings.people).slice(0, 3).map(p => p.name);
+
+  function load(days) {
+    S.raw = [];
+    for (let i = 0; i < days; i++) {
+      const d = new Date(Date.UTC(2026, 0, 1 + i)).toISOString().slice(0, 10);
+      const n = i % 4 === 0 ? 3 : i % 3 === 0 ? 2 : 1;
+      for (let j = 0; j < n; j++) S.raw.push({ d, ent: ents[(i + j * 2) % ents.length], g: "فحص", car: false, people: team, src: "t:" + i + "-" + j });
+    }
+    S.excl = []; S.filters = BLANK_FILTERS();
+    rebuild();
+  }
+  function cut(host) {
+    let n = 0;
+    for (const page of host.querySelectorAll(".r-page")) {
+      const limit = page.querySelector(".r-foot").getBoundingClientRect().top + 1;
+      for (const el of page.querySelectorAll(".r-tbl tr,.r-close,.a-sec")) if (el.getBoundingClientRect().bottom > limit) n++;
+    }
+    return n;
+  }
+
+  // Pages that break in the middle of a table must be nearly full.
+  function underfilled(host) {
+    const pages = [...host.querySelectorAll(".r-page")];
+    let n = 0;
+    pages.forEach((p, i) => {
+      const next = pages[i + 1], t = p.querySelector(".r-stmt");
+      if (!t || !next || !next.querySelector(".r-carry")) return;
+      if (p.querySelector(".r-foot").getBoundingClientRect().top - t.getBoundingClientRect().bottom > 170) n++;
+    });
+    return n;
+  }
+  const latin = s => s.replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[٬,]/g, "").replace("٫", ".");
+
+  for (const arabic of [false, true]) for (const days of [3, 9, 14, 20, 27, 45, 90]) {
+    load(days);
+    const R = currentResult();
+    await REPORT.printReport({ arabic });
+    await wait(120);
+    const host = document.getElementById("report");
+    const want = R.persons.reduce((s, p) => s + p.items.filter(it => it.ls.length).length, 0);
+    const got = host.querySelectorAll(".r-stmt tr.first").length;
+    const hidden = cut(host), sparse = underfilled(host);
+    const printed = [...host.querySelectorAll(".r-stmt tbody tr:not(.r-carry)")].reduce((s, r) => s + (+latin(r.lastElementChild.textContent) || 0), 0);
+    const money = Math.abs(printed - R.total) < .01;
+    check("statements " + days + " days" + (arabic ? " (arabic digits)" : ""), got === want && !hidden && !sparse && money, got + "/" + want + " visits, " + hidden + " cut off, " + sparse + " underfilled, rows add up to " + printed.toFixed(2) + " of " + R.total.toFixed(2) + ", " + host.querySelectorAll(".r-page").length + " pages");
+    dispatchEvent(new Event("afterprint"));
+  }
+
+  load(90);
+  const all = { scope: "all", arabic: true, charts: true, title: "", sections: Object.fromEntries(["overview", "car", "purp", "people", "peoplePurp", "types", "cities", "months", "ents", "costSum", "costPeople", "carRank", "costPurp", "costMonths", "prices"].map(k => [k, true])) };
+  await ACT.print(all);
+  await wait(120);
+  check("activity report", !cut(document.getElementById("report")), cut(document.getElementById("report")) + " cut off, " + document.querySelectorAll("#report .r-page").length + " pages");
+  dispatchEvent(new Event("afterprint"));
+
+  load(27);
+  await REPORT.printReport({ summary: false });
+  console.log(bad ? "RESULT: " + bad + " FAILED" : "RESULT: ALL PASSED");
+  document.body.dataset.done = "1";
+})();
+</script>
+</body>
+</html>
