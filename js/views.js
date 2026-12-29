@@ -7,7 +7,7 @@ const VIEWS = (() => {
   const goSet = id => { S.tab = "prices"; saveUi(); render(); requestAnimationFrame(() => document.getElementById(id === "pairs" ? "pair-map" : "ent-map")?.scrollIntoView({ behavior: "smooth", block: "start" })); };
   const amt = a => a == null ? '<i class="nil">غير محدد</i>' : fm(a);
   const C1 = "var(--c1)", C2 = "var(--c2)", C3 = "var(--c3)";
-  const emptyBox = msg => '<div class="panel empty">' + msg + '<br><button class="btn sm" style="margin-top:12px" data-clear-all>' + icons.reset + "مسح التصفية</button></div>";
+  const emptyBox = msg => '<div class="panel empty"><img src="images/empty.svg" width="240" height="150" alt="">' + msg + '<br><button class="btn sm" style="margin-top:12px" data-clear-all>' + icons.reset + "مسح التصفية</button></div>";
 
   document.addEventListener("click", e => {
     const c = e.target.closest("[data-clear-all]");
@@ -20,19 +20,24 @@ const VIEWS = (() => {
   });
 
   function welcome(v) {
-    const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m6-6-6 6 6 6"/></svg>';
     v.innerHTML = `<section class="import-sheet">
-      <button type="button" id="drop-zone" class="file-zone">
-        <img src="images/visits.svg" width="320" height="178" alt="">
-        <b>اسحب ملف المرور هنا</b>
-        <span class="formats" dir="ltr">XLSX <i>·</i> XLSM <i>·</i> CSV <i>·</i> TSV <i>·</i> TXT</span>
-        <span class="btn solid">${icons.upload}اختيار ملف</span>
-      </button>
-      <div class="alternatives">
-        <button id="w-tpl"><span>${icons.sheet}</span><b>تحميل القالب<small>ملف فارغ لإدخال الزيارات</small></b>${icons.dl}</button>
-        <button id="w-demo"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19V5m0 14h18M8 14v-3m5 3V5m5 9V8"/></svg></span><b>بيانات تجريبية<small>عرض نموذج للكشوف والتقارير</small></b>${arrow}</button>
+      <div class="start">
+        <div class="start-copy">
+          <h2>كل مشوار محسوب</h2>
+          <p>من ملف المرور إلى بدلات كل فرد وكشوف جاهزة للطباعة.</p>
+          <button type="button" id="drop-zone" class="file-zone">
+            <b>اسحب ملف المرور هنا</b>
+            <span class="formats" dir="ltr">XLSX <i>·</i> XLSM <i>·</i> CSV <i>·</i> TSV <i>·</i> TXT</span>
+            <span class="btn solid">${icons.upload}اختيار ملف</span>
+          </button>
+          <div class="alternatives">
+            <button type="button" id="w-tpl">${icons.sheet}<b>تحميل القالب<small>ملف فارغ لإدخال الزيارات</small></b></button>
+            <button type="button" id="w-demo">${icons.route}<b>بيانات تجريبية<small>نموذج للكشوف والتقارير</small></b></button>
+          </div>
+          <p class="private"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></svg>تتم معالجة الملفات على جهازك فقط</p>
+        </div>
+        <img class="start-art" src="images/journey.svg" width="640" height="560" alt="">
       </div>
-      <p><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></svg>تتم معالجة الملفات على جهازك فقط</p>
     </section>`;
     v.querySelector("#drop-zone").onclick = () => document.getElementById("file-input").click();
     v.querySelector("#w-tpl").onclick = () => IO.template(false);

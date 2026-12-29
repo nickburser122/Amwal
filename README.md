@@ -1,4 +1,6 @@
-# Addad
+# Mishwar · مشوار
+
+Formerly Addad (عدّاد).
 
 Works out travel allowances (بدلات المرور) from the inspection-visits Excel sheet and produces visit-activity reports. Plain JS, no libraries, runs entirely in the browser.
 
@@ -6,7 +8,7 @@ Works out travel allowances (بدلات المرور) from the inspection-visits
 
 Open `index.html` directly with the entire folder present. All fonts (Readex Pro, OFL), scripts and images are local. On HTTPS, `offline.js` caches the application after a successful first visit. Bump its version on each release. Nothing is sent to a server for processing. Existing storage keys below are retained. No new public URL.
 
-- `css/identity.css` provides screen styles; print pagination is unchanged. The price appendix now gives dated return fares alongside dated one-way fares.
+- `css/identity.css` provides screen styles inside `@media screen`; print pagination is unchanged. The price appendix now gives dated return fares alongside dated one-way fares.
 - `js/stats.js`: Alt+5 opens monthly car use. The numerator for days per car visit is the calendar span selected (default: first through last uploaded visit, clipped to selected months). Mixed visits count once if a matching car activity remains. The gap statistic averages elapsed days between distinct usage dates in each month. No vehicle identity is present in the source. Alt+6 compares current counts and competition ranks with the whole upload including excluded activities. Both tables export XLSX.
 - All 23 built-in city fares use the previous rate through 2026-12-09 and the revised rate from 2026-12-10 (10 December is the first day at the new rate). Existing or legacy workbook scalar fares equal to the previous defaults are upgraded; other custom prices and timelines remain authoritative. New backup workbooks mark the settings version to preserve intentional single-rate overrides.
 - Arabic matching normalizes presentation forms, diacritics, digits and spacing. Search supports reordered terms and small typos. Entity labels are not rewritten. Building identifiers preserve known shared sites.
@@ -51,7 +53,7 @@ All costing is done per person per day by `dayPlans()` in `js/engine.js`; stops 
 - Optional: cost by purpose, cost by month, and the table of prices used.
 
 ## What's new (v3)
-- **Calm palette (iris · clay · sage):** low-chroma muted periwinkle as the single accent, with warm clay for "no car" and cost notes and soft sage for "by car". Light mode uses cool paper; dark mode uses soft slate. Every accent is a CSS variable (`--v1/--v2/--v3`, `--acc*`, `--clay-*`, `--sage-*`) in `css/style.css`.
+- **Road-sign palette:** highway green, road-marking yellow and white. The screen colours for both themes are CSS variables at the top of `css/identity.css`; headings use Reem Kufi (`fonts/kufi.ttf`, OFL) and all other text uses Readex Pro.
 - **Unified filter board:** replaces the people tabs and the lenses. Every category appears as a row of chips: الغرض · الانتقال · النطاق · الأفراد · المبلغ · نوع البند · نوع الجهة · المسافة · المدينة · الجهة.
   - Within a group, picks combine as **any of** (OR). Across groups they combine as **all of** (AND). You can pick one category, several, or some of each.
   - Each chip shows a live facet count: how many visits you would get if you added it. Chips that would give no results are dimmed.
@@ -65,10 +67,11 @@ All costing is done per person per day by `dayPlans()` in `js/engine.js`; stops 
   - Cost appears only as a **note**: the estimated total at current prices, a breakdown, and a statement of the calculation basis. It says clearly that prices change and that the note is not a payment document. An optional "prices used" table can be added.
   - Live A4 preview with automatic pagination: tables continue across pages, and short tables are not split. Export to **PDF** (print) or **XLSX** (one sheet per section). Your options are remembered.
 
-## Logo (v3.1)
-- The logo is now an inline SVG gauge built by `UI.logo()` (and inlined in `index.html` for the header). Its colours come from the theme variables, so it follows light/dark mode and the iris accent: tile `--pn`, track `--mk` at 14%, arc `--acc`, needle/hub `--mk`.
-- Printed reports override the variables to fixed print colours (white tile, `#626a9e` arc, black needle).
-- Favicon: `images/logo.svg`, which follows the OS colour scheme through `prefers-color-scheme`. `images/icon.jpg` and `images/logo.jpg` stay as fallback and apple-touch icons.
+## Identity (v4)
+- The mark is the letter م drawn as a road loop with a stop at its centre. `UI.logo()` builds it, `index.html` inlines it for the header, and `images/logo.svg` is the favicon. Over HTTPS, `js/app.js` draws the apple-touch icon from that SVG.
+- Printed reports use the same mark at the same size in fixed print colours: white tile, black road, green stop.
+- Illustrations: `images/journey.svg` (start screen), `route.svg` (total card), `fleet.svg` (car visits), `podium.svg` (ranking), `empty.svg` (no results).
+- Storage keys, export file names and the `ADD-` reference prefix keep their original names so saved data and references stay compatible.
 
 ## Polish & fixes (v3.1)
 - The theme-color meta is set before first paint, and localStorage access is guarded (private mode / blocked storage).

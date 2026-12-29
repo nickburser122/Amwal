@@ -3,8 +3,8 @@ const VISIT_STATS = (() => {
   const bar = (n,total) => `<span class="stat-bar"><i style="width:${total ? n*100/total : 0}%"></i></span>`;
   const day = iso => Date.parse(iso)/86400000;
   const rate = n => n == null ? '—' : `${+n.toFixed(2)} يوم`;
-  function table(v,title,description,headers,rows,display,summary='') {
-    v.innerHTML = `<section class="panel stats"><div class="panel-hd"><div><h2>${title}</h2><p>${description}</p></div><button class="btn sm" id="stats-export">${icons.sheet}تصدير الجدول</button></div>${summary}<div class="stats-scroll"><table><thead><tr>${headers.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${display.join('')}</tbody></table></div>${!rows.length?'<div class="empty">لا توجد زيارات مطابقة<br><button class="lnk" data-clear-all>مسح التصفية</button></div>':''}</section>`;
+  function table(v,art,title,description,headers,rows,display,summary='') {
+    v.innerHTML = `<section class="panel stats"><div class="panel-hd"><div class="stats-id"><img src="images/${art}.svg" width="200" height="110" alt=""><div><h2>${title}</h2><p>${description}</p></div></div><button class="btn sm" id="stats-export">${icons.sheet}تصدير الجدول</button></div>${summary}<div class="stats-scroll"><table><thead><tr>${headers.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${display.join('')}</tbody></table></div>${!rows.length?'<div class="empty">لا توجد زيارات مطابقة<br><button class="lnk" data-clear-all>مسح التصفية</button></div>':''}</section>`;
     v.querySelector('#stats-export').onclick = () => UI.download(title+'.xlsx',XL.write([{name:title,cols:headers.map(()=>22),rows:[headers,...rows]}]));
   }
   function cars(v) {
@@ -29,7 +29,7 @@ const VISIT_STATS = (() => {
       return [MONTH_LABEL[+m.slice(5)-1]+' '+m.slice(0,4),g.n,g.c,g.n?Math.round(100*g.c/g.n)+'%':'—',ds.length,g.c?+(g.span/g.c).toFixed(2):null,ds.length>1?+((day(ds.at(-1))-day(ds[0]))/(ds.length-1)).toFixed(2):null];
     });
     const summary = `<div class="stats-line"><span>بالسيارة <b>${total}</b> من ${R.visits.length} زيارة</span><span>أيام الاستخدام <b>${days}</b></span><span>زيارة بالسيارة كل <b>${rate(total?span/total:null)}</b></span></div>`;
-    table(v,'زيارات سيارة الهيئة','المعدل = أيام الفترة ÷ زيارات السيارة، بما فيها المختلطة. الفاصل بين أيام الاستخدام المختلفة.',['الشهر','الزيارات','بالسيارة','النسبة','أيام الاستخدام','يوم لكل زيارة','متوسط الفاصل بالأيام'],rows,rows.map(([m,n,c,p,d,r,g])=>`<tr><th>${m}</th><td>${n}</td><td><strong>${c}</strong>${bar(c,n)}</td><td>${p}</td><td>${d}</td><td>${rate(r)}</td><td>${rate(g)}</td></tr>`),summary);
+    table(v,'fleet','زيارات سيارة الهيئة','المعدل = أيام الفترة ÷ زيارات السيارة، بما فيها المختلطة. الفاصل بين أيام الاستخدام المختلفة.',['الشهر','الزيارات','بالسيارة','النسبة','أيام الاستخدام','يوم لكل زيارة','متوسط الفاصل بالأيام'],rows,rows.map(([m,n,c,p,d,r,g])=>`<tr><th>${m}</th><td>${n}</td><td><strong>${c}</strong>${bar(c,n)}</td><td>${p}</td><td>${d}</td><td>${rate(r)}</td><td>${rate(g)}</td></tr>`),summary);
   }
   function rank(list) {
     const sorted = [...list].sort((a,b)=>b.visits-a.visits || a.name.localeCompare(b.name,'ar'));
@@ -52,7 +52,7 @@ const VISIT_STATS = (() => {
     }
     const filtered = rank(currentResult().persons);
     const rows = filtered.map(p=>[p.name,p.visits,p.rank,all.get(p.key).visits,all.get(p.key).rank,new Set(p.items.filter(i=>i.p.car).map(i=>i.v.V)).size]);
-    table(v,'ترتيب الأفراد حسب الزيارات','الزيارة الواحدة تُحسب مرة لكل فرد. للمتساوين الترتيب نفسه. الملف كاملًا يشمل المستبعد.',['الفرد','زيارات العرض','ترتيب العرض','زيارات الملف','ترتيب الملف','بالسيارة في العرض'],rows,rows.map(([name,n,r,count,place,c],i)=>`<tr><th><button class="lnk" data-f="people" data-k="${esc(filtered[i].key)}">${esc(name)}</button></th><td>${n}${bar(n,filtered[0].visits)}</td><td><strong>${r}</strong></td><td>${count}</td><td>${place}</td><td>${c}</td></tr>`));
+    table(v,'podium','ترتيب الأفراد حسب الزيارات','الزيارة الواحدة تُحسب مرة لكل فرد. للمتساوين الترتيب نفسه. الملف كاملًا يشمل المستبعد.',['الفرد','زيارات العرض','ترتيب العرض','زيارات الملف','ترتيب الملف','بالسيارة في العرض'],rows,rows.map(([name,n,r,count,place,c],i)=>`<tr><th><button class="lnk" data-f="people" data-k="${esc(filtered[i].key)}">${esc(name)}</button></th><td>${n}${bar(n,filtered[0].visits)}</td><td><strong>${r}</strong></td><td>${count}</td><td>${place}</td><td>${c}</td></tr>`));
   }
   return {cars,ranking};
 })();

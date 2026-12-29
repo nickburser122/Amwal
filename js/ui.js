@@ -24,7 +24,7 @@ const UI = (() => {
   const dateCell = d => { const x = dt(d); return '<div class="date-cell"><b>' + x.getUTCDate() + " " + MONTH_LABEL[x.getUTCMonth()] + "</b><span>" + WEEKDAYS[x.getUTCDay()] + " · " + x.getUTCFullYear() + "</span></div>"; };
   const svg = p => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + "</svg>";
   const icons = {
-    car: svg('<path d="M5 16V11l2-5h10l2 5v5"/><path d="M3 16h18v3H3z"/>'),
+    car: svg('<path d="M5 11l1.8-4.6A2 2 0 0 1 8.700 5h6.600a2 2 0 0 1 1.900 1.400L19 11"/><rect x="3" y="11" width="18" height="7" rx="2"/><path d="M6 18v2M18 18v2M7 14.500h.01M17 14.500h.01"/>'),
     upload: svg('<path d="M12 15V4M7 9l5-5 5 5"/><path d="M5 15v4h14v-4"/>'),
     dl: svg('<path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 19h14"/>'),
     pdf: svg('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>'),
@@ -61,7 +61,7 @@ const UI = (() => {
     trash: svg('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>')
   };
 
-  const logo = cls => '<svg class="logo' + (cls ? " " + cls : "") + '" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><rect class="lg-bg" x="1" y="1" width="98" height="98" rx="24"/><path class="lg-trk" d="M23.69 69.58A28 28 0 1 1 76.31 69.58"/><path class="lg-arc" d="M23.69 69.58A28 28 0 0 1 71.45 42"/><path class="lg-ndl" d="M50 60L65.32 47.14"/><circle class="lg-hub" cx="50" cy="60" r="8"/><circle class="lg-hole" cx="50" cy="60" r="3.2"/></svg>';
+  const logo = cls => '<svg class="logo' + (cls ? " " + cls : "") + '" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><rect class="lg-bg" x="1" y="1" width="98" height="98" rx="24"/><circle class="lg-way" cx="57" cy="38" r="18"/><path class="lg-way" d="M57 56H39a14 14 0 0 0-14 14V80"/><circle class="lg-stop" cx="57" cy="38" r="5.5"/></svg>';
 
   let raf = 0, queued = [];
   function schedule(fn) {
