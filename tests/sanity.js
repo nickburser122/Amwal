@@ -162,7 +162,7 @@ function dayTotals(R) {
 for (const seed of [7, 99, 2026]) {
   const rows = bigMonth(seed);
   const allItems = [];
-  for (const patch of [{}, { internalOnce: false }, { chainTrips: false }, { internalOnce: false, chainTrips: false }, { mergeTrips: false }, { hideZero: false }, { mergeTrips: false, hideZero: false }]) {
+  for (const patch of [{}, { internalOnce: false }, { chainTrips: false }, { internalOnce: false, chainTrips: false }, { mergeTrips: false }, { hideZero: true }, { mergeTrips: false, hideZero: true }]) {
     const tag = "seed " + seed + " " + JSON.stringify(patch);
     R = run(rows, patch);
     const m = ENG.M;
@@ -229,14 +229,15 @@ for (const seed of [7, 99, 2026]) {
   const rows = bigMonth(2026);
   const ref = run(rows, { mergeTrips: false, hideZero: false });
   const refDays = dayTotals(ref), refTotal = ref.total, refMiss = ref.miss, refEst = ref.est;
-  R = run(rows, {});
+  check("defaults: zero rows are shown", DEFAULT_SETTINGS.hideZero, false);
+  R = run(rows, { hideZero: true });
   const now = dayTotals(R);
   let dayOk = true;
   for (const [k, v] of refDays) if (Math.abs(v - (now.get(k) || 0)) > 1e-9) dayOk = false;
-  check("defaults: grand total identical to unmerged/unhidden", R.total, refTotal);
-  check("defaults: every person-day total identical", dayOk, true);
-  check("defaults: missing-price count identical", R.miss, refMiss);
-  check("defaults: estimated-hop count identical", R.est, refEst);
+  check("hide-zero on: grand total identical to unmerged/unhidden", R.total, refTotal);
+  check("hide-zero on: every person-day total identical", dayOk, true);
+  check("hide-zero on: missing-price count identical", R.miss, refMiss);
+  check("hide-zero on: estimated-hop count identical", R.est, refEst);
   let zeroShown = 0, tripLinesPerDay = new Map(), blank = 0, rawKept = true;
   for (const it of ENG.M.items) {
     for (const l of it.ls) if (l.a === 0) zeroShown++;
@@ -245,20 +246,20 @@ for (const seed of [7, 99, 2026]) {
     if (!it.ls.length) blank++;
     if (it.raw.length < it.ls.length - 1) rawKept = false;
   }
-  check("defaults: no zero-fee line is shown", zeroShown, 0);
-  check("defaults: at most one route line per person per day", Math.max(...tripLinesPerDay.values()) <= 1, true);
-  check("defaults: raw lines are kept for filters", rawKept, true);
-  check("defaults: some items are fully hidden (zero-only)", blank > 0, true);
+  check("hide-zero on: no zero-fee line is shown", zeroShown, 0);
+  check("hide-zero on: at most one route line per person per day", Math.max(...tripLinesPerDay.values()) <= 1, true);
+  check("hide-zero on: raw lines are kept for filters", rawKept, true);
+  check("hide-zero on: some items are fully hidden (zero-only)", blank > 0, true);
   const off = run(rows, { mergeTrips: false, hideZero: false });
   let same = true;
   for (const it of ENG.M.items) if (it.ls !== it.raw && JSON.stringify(it.ls) !== JSON.stringify(it.raw)) same = false;
   check("both toggles off: display lines equal the legacy lines", same, true);
   check("both toggles off: total unchanged", off.total, refTotal);
-  const hz = run(rows, { mergeTrips: false });
+  const hz = run(rows, { mergeTrips: false, hideZero: true });
   check("hide-zero only: total unchanged", hz.total, refTotal);
   const mg = run(rows, { hideZero: false });
   check("merge only: total unchanged", mg.total, refTotal);
-  run(rows, {});
+  run(rows, { hideZero: true });
   const kz = ENG.filter({ ...BLANK, kinds: ["zero"] });
   const kzOff = (run(rows, { hideZero: false }), ENG.filter({ ...BLANK, kinds: ["zero"] }));
   check("kind filter still finds zero-fee entities while they are hidden", kz.items.length, kzOff.items.length);
@@ -266,7 +267,7 @@ for (const seed of [7, 99, 2026]) {
 }
 
 {
-  R = run([row(D, ENT.kd1, "ميسرة"), row(D, ENT.ah, "ميسرة"), row(D, ENT.itay, "ميسرة")], { pairs: { [pk(KD, AH)]: 10, [pk(AH, IT)]: 15 } });
+  R = run([row(D, ENT.kd1, "ميسرة"), row(D, ENT.ah, "ميسرة"), row(D, ENT.itay, "ميسرة")], { hideZero: true, pairs: { [pk(KD, AH)]: 10, [pk(AH, IT)]: 15 } });
   const items = ENG.M.items.filter(it => it.p.name === "ميسرة");
   const withLines = items.filter(it => it.ls.length);
   const routeLines = items.flatMap(it => it.ls).filter(l => l.kind === "travel");
@@ -290,7 +291,7 @@ for (const seed of [7, 99, 2026]) {
   check("merge off: three separate travel lines come back", ENG.M.items.flatMap(it => it.ls).filter(l => l.kind === "travel").length, 3);
 
   R = run([row(D, "الشرطة", "ميسرة"), row(D, ENT.kd1, "ميسرة")], { hideZero: true });
-  check("zero-cost entity row is hidden by default", ENG.M.items.find(it => it.v.ent === "الشرطة").ls.length, 0);
+  check("zero-cost entity row is hidden when the toggle is on", ENG.M.items.find(it => it.v.ent === "الشرطة").ls.length, 0);
   R = run([row(D, "الشرطة", "ميسرة"), row(D, ENT.kd1, "ميسرة")], { hideZero: false });
   check("zero-cost entity row returns when the toggle is off", ENG.M.items.find(it => it.v.ent === "الشرطة").ls.length, 1);
 
@@ -372,7 +373,7 @@ for (const seed of [7, 99, 2026]) {
 }
 
 {
-  R = run([row(D, ENT.kd1, "ميسرة"), row(D, ENT.ah, "ميسرة"), row(D, ENT.itay, "ميسرة")], { pairs: { [pk(KD, AH)]: 10, [pk(AH, IT)]: 15 } });
+  R = run([row(D, ENT.kd1, "ميسرة"), row(D, ENT.ah, "ميسرة"), row(D, ENT.itay, "ميسرة")], { hideZero: true, pairs: { [pk(KD, AH)]: 10, [pk(AH, IT)]: 15 } });
   const its = ENG.M.items.filter(it => it.p.name === "ميسرة");
   const head = its.find(it => it.ls.some(l => l.legs));
   check("merged line lists every leg", head.ls.find(l => l.legs).legs.length, 4);
@@ -381,7 +382,7 @@ for (const seed of [7, 99, 2026]) {
   check("route ids point at the real items", its.every(it => it.route.ids.includes(it.id)), true);
   check("full lines keep the zero lines", its.some(it => it.full.some(l => l.a === 0)), true);
   check("hidden count equals the zero lines left out", its.reduce((s, it) => s + it.hid, 0), its.reduce((s, it) => s + it.full.length - it.ls.length, 0));
-  check("hidden count is positive by default here", its.reduce((s, it) => s + it.hid, 0) > 0, true);
+  check("hidden count is positive here", its.reduce((s, it) => s + it.hid, 0) > 0, true);
 
   R = run([row(D, ENT.kd1, "ميسرة"), row(D, ENT.ah, "ميسرة")], { hideZero: false });
   check("hide-zero off: nothing is hidden", ENG.M.items.every(it => it.hid === 0 && it.ls === it.full), true);

@@ -41,7 +41,6 @@ const VISIT_STATS = (() => {
       UI.toast('زيارات السيارة يوم '+UI.dlabel(d),{action:'رجوع',onAction:()=>{S.filters=JSON.parse(back); S.tab='cars'; saveUi(); render();}});
     };
   }
-  // One line per month, one cell per day: filled when the car went out, outlined when visits were made without it.
   function calendar(months) {
     const row = ([m,g]) => {
       const last = UI.lastDay(+m.slice(0,4),+m.slice(5));

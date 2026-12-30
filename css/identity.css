@@ -1,13 +1,10 @@
-/* Printed reports keep Readex Pro, so their page breaks do not move. */
 @font-face{font-family:'Readex Pro';src:url(../fonts/light.ttf);font-weight:300;font-display:swap}
 @font-face{font-family:'Readex Pro';src:url(../fonts/regular.ttf);font-weight:400;font-display:swap}
 @font-face{font-family:'Readex Pro';src:url(../fonts/medium.ttf);font-weight:500;font-display:swap}
 @font-face{font-family:'Readex Pro';src:url(../fonts/semibold.ttf);font-weight:600;font-display:swap}
 @font-face{font-family:'Readex Pro';src:url(../fonts/bold.ttf);font-weight:700;font-display:swap}
-/* Rubik: headings and large figures. */
 @font-face{font-family:'Rubik';src:url(../fonts/rubik-arabic.woff2) format('woff2');font-weight:300 900;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+200C-200E,U+FB50-FDFF,U+FE70-FEFC}
 @font-face{font-family:'Rubik';src:url(../fonts/rubik-latin.woff2) format('woff2');font-weight:300 900;font-display:swap;unicode-range:U+0000-00FF,U+2000-200B,U+2010-206F,U+20AC,U+2122,U+2212}
-/* IBM Plex Sans Arabic: everything that is read or compared. */
 @font-face{font-family:'Plex Arabic';src:url(../fonts/plex-arabic-400.woff2) format('woff2');font-weight:400;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+200C-200E,U+FB50-FDFF,U+FE70-FEFC}
 @font-face{font-family:'Plex Arabic';src:url(../fonts/plex-arabic-500.woff2) format('woff2');font-weight:500;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+200C-200E,U+FB50-FDFF,U+FE70-FEFC}
 @font-face{font-family:'Plex Arabic';src:url(../fonts/plex-arabic-600.woff2) format('woff2');font-weight:600;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+200C-200E,U+FB50-FDFF,U+FE70-FEFC}
@@ -111,7 +108,6 @@ body[data-tab=people] .f-crew{display:none}
 #view .alert .btn{background:var(--pn)}
 #view th{font-size:13px;font-weight:500}
 
-/* Coins */
 .cn-s{stroke-width:1}
 .gold .cn-s{fill:var(--gold-s);stroke:color-mix(in srgb,var(--gold-s) 80%,#3a2400)}
 .gold .cn-r{fill:var(--gold)}
@@ -125,8 +121,6 @@ body[data-tab=people] .f-crew{display:none}
 .tray{fill:var(--tray)}
 .cn.drop{animation:coinDrop .5s cubic-bezier(.3,1.25,.5,1) var(--d,0ms) backwards}
 @keyframes coinDrop{from{opacity:0;transform:translateY(-70px)}40%{opacity:1}}
-.hover{animation:coinHover 3.6s ease-in-out infinite alternate}
-@keyframes coinHover{to{transform:translateY(-16px)}}
 .roll{transform-box:fill-box;transform-origin:center;animation:coinRoll 1.7s cubic-bezier(.16,.8,.3,1) .25s backwards}
 @keyframes coinRoll{from{transform:translateX(767px) rotate(360deg)}}
 .big-s{fill:var(--gold-s)}
@@ -161,7 +155,6 @@ body[data-tab=people] .f-crew{display:none}
 .bar-row .tr i.b,.ratio i.b,.col .stk i.b{background:var(--c2)}
 .bar-row .tr i.c,.col .stk i.c{background:var(--c3)}
 .bar-row.on,.col.on{box-shadow:none}
-/* A month is a stack of coins seen from the side. */
 .col{border-radius:14px}
 .col .stk{border-radius:7px;background:none}
 .col .stk i{background:repeating-linear-gradient(to top,var(--c1) 0 8px,transparent 8px 10px)}
@@ -225,6 +218,9 @@ body[data-tab=people] .f-crew{display:none}
 .ptbl tbody tr:hover td{background:var(--pn2)}
 .statement .st{font-size:15px}
 .avatar{border-radius:50%}
+.statement tr.nomoney td:not(.sd),.ledger tr.nomoney td,.vt tr.nomoney td{background:var(--pn2);color:var(--mk2)}
+.statement tr.nomoney td.n,.ledger tr.nomoney td.n,.vt tr.nomoney td.n{background:repeating-linear-gradient(135deg,var(--ln2) 0 1px,transparent 1px 7px),var(--pn2)}
+.z-amt,.nomoney td.n>b,.nomoney td.c-amt>span{display:inline-block;padding:0 9px;border:1px dashed var(--mu);border-radius:6px;background:var(--pn);color:var(--mk2);font-weight:500}
 
 .set{display:grid;grid-template-columns:196px minmax(0,1fr);gap:22px;align-items:start}
 .set-nav{position:sticky;top:calc(var(--bar) + 12px);display:flex;flex-direction:column;gap:2px;max-height:calc(100vh - var(--bar) - 28px);overflow:auto;scrollbar-width:none}
@@ -253,7 +249,6 @@ body[data-tab=people] .f-crew{display:none}
 .stat-bar{display:inline-block;vertical-align:middle;margin-inline-start:12px;width:84px;height:8px;border-radius:999px;background:var(--pn3);overflow:hidden}
 .stat-bar i{display:block;height:100%;border-radius:999px;background:var(--c1)}
 .mv{margin-inline-start:9px;font-size:12.5px;color:var(--mu)}
-/* Days are coins too. */
 .ccal{overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}
 .cr{display:grid;grid-template-columns:116px repeat(31,minmax(17px,1fr));gap:3px;align-items:center;min-width:720px;margin-bottom:4px}
 .cr b{font-size:14px;font-weight:500}

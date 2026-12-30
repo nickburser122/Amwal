@@ -325,7 +325,7 @@ const DEFAULT_PEOPLE = { "اباظة": 1, "لبنى": 1, "أماني": 1, "غا�
 const DEC_RATES = { 'القاهرة':94, 'وادي النطرون':96, 'شبين الكوم':59, 'النوبارية':42, 'بدر':39.5, 'رشيد':38, 'الإسكندرية':34.5, 'كفر الشيخ':50, 'البيضا':31.75, 'قليشان':27, 'إدكو':25.5, 'كوم حمادة':25.5, 'إدفينا':25.5, 'أبو المطامير':24.5, 'كفر الدوار':22.75, 'شبراخيت':20, 'إيتاي البارود':20, 'الدلنجات':20, 'حوش عيسى':20, 'المحمودية':20, 'الرحمانية':17.75, 'أبو حمص':15, 'شرنوب':12.75 };
 const datedPrice = (city,price) => [{to:'2026-12-09',v:price},{from:'2026-12-10',v:DEC_RATES[city]}];
 const DEFAULT_SETTINGS = {
-  v: 12,
+  v: 13,
   entities: {},
   org: { name: "الهيئة العامة للتأمين الصحي", branch: "فرع البحيرة", title: "كشف بدلات الانتقال والسفر", signs: ["المختص", "المراجع", "مدير الإدارة"] },
   prices: Object.fromEntries(CITY_DEFS.map(([c,p]) => [c,datedPrice(c,p)])),
@@ -342,7 +342,7 @@ const DEFAULT_SETTINGS = {
   internalOnce: true,
   chainTrips: true,
   mergeTrips: true,
-  hideZero: true,
+  hideZero: false,
   pairs: {},
   branchService: false,
   servicePrice: SERVICE_TARIFF,

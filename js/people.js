@@ -1,10 +1,8 @@
-// Finding people without typing: the quick strip, the A–Z directory, the roster beside the statements, and previous/next.
 const PEOPLE = (() => {
   const { esc, fm, icons } = UI;
   const SORT = { sum: "المبلغ", visits: "الزيارات", name: "أبجدي" };
   let sort = "sum", cache = { k: "", v: [] };
 
-  // Everyone under the current filters, ignoring the people filter itself, so choices stay visible after picking one.
   function all() {
     const f = { ...S.filters, people: [] }, k = ver + "|" + JSON.stringify(f) + "|" + S.excl.join(",");
     if (cache.k !== k) {
@@ -19,7 +17,6 @@ const PEOPLE = (() => {
   const sorted = by => [...all()].sort((a, b) => by === "name" ? byName(a, b) : b[by] - a[by] || byName(a, b));
   const letter = p => ENG.personKey(p.name).charAt(0).toUpperCase() || "؟";
 
-  // A person's coin: its colour comes from the name, so it stays the same everywhere.
   const seal = (key, name, cls) => '<span class="seal ' + COINS.tone(key) + (cls ? " " + cls : "") + '" aria-hidden="true"><b>' + esc(String(name).trim().charAt(0)) + "</b></span>";
 
   function pick(key, add) {
@@ -55,7 +52,6 @@ const PEOPLE = (() => {
       '<button type="button" class="ro-it ro-all" data-ro="" aria-pressed="' + !sel.size + '"><span class="ro-n">كل الأفراد</span><span class="ro-v">' + fm(list.reduce((s, p) => s + p.sum, 0)) + "</span></button>" +
       list.map(p => '<button type="button" class="ro-it' + (p.visits ? "" : " zero") + '" data-ro="' + esc(p.key) + '" aria-pressed="' + sel.has(p.key) + '">' + seal(p.key, p.name, "s") + '<span class="ro-n">' + esc(p.name) + "<small>" + p.visits + ' زيارة</small></span><span class="ro-v">' + fm(p.sum) + '</span><i style="--w:' + (p.sum / max * 100).toFixed(1) + '%"></i></button>').join("") + "</div></aside>";
   }
-  // Returns true when the click belonged to the roster or the stepper.
   function click(e, redraw) {
     const r = e.target.closest("[data-ro]");
     if (r) { pick(r.dataset.ro, e.ctrlKey || e.metaKey); toTop(); return true; }
@@ -104,7 +100,6 @@ const PEOPLE = (() => {
       else return;
       UI.place();
     };
-    // Typing a letter jumps to it, like any contacts list.
     p.onkeydown = e => {
       if (e.ctrlKey || e.metaKey || e.altKey || e.key.length !== 1 || e.key === " ") return;
       const l = NZ(e.key).charAt(0).toUpperCase();
@@ -129,7 +124,6 @@ const PEOPLE = (() => {
     dir.onclick = () => directory(dir);
     row.sync = () => {
       const now = new Map(all().map(p => [p.key, p])), sel = new Set(S.filters.people), at = el.scrollLeft;
-      // The order follows the whole file, so names keep their place while filters change.
       el.innerHTML = Object.entries(ENG.M.meta.people).sort((a, b) => b[1].n - a[1].n).map(([k, o]) => { const n = now.get(k)?.visits || 0; return '<button type="button" class="cchip' + (n ? "" : " zero") + '" data-cp="' + esc(k) + '" aria-pressed="' + sel.has(k) + '">' + esc(o.l) + "<small>" + n + "</small></button>"; }).join("");
       el.scrollLeft = at;
       edge();

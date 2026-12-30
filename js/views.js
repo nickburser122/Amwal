@@ -5,7 +5,7 @@ const VIEWS = (() => {
   const CLS_S = ["", "الأولى", "الثانية", "الثالثة"];
   const money = (n, miss, est) => "<span>" + fm(n) + "</span>" + (miss ? ' <span class="nil" title="بنود بلا سعر">+' + miss + "؟</span>" : "") + (est ? ' <button class="nil" data-goset="pairs" title="يتضمن سعراً تقديرياً لخط بين مدينتين · حدّده في الإعدادات">تقدير</button>' : "");
   const goSet = id => { S.tab = "prices"; saveUi(); render(); requestAnimationFrame(() => document.getElementById(id === "pairs" ? "pair-map" : "ent-map")?.scrollIntoView({ behavior: "smooth", block: "start" })); };
-  const amt = a => a == null ? '<i class="nil">غير محدد</i>' : fm(a);
+  const amt = a => a == null ? '<i class="nil">غير محدد</i>' : a === 0 ? '<span class="z-amt">0</span>' : fm(a);
   const C1 = "var(--c1)", C2 = "var(--c2)", C3 = "var(--c3)";
   const emptyBox = msg => '<div class="panel empty">' + COINS.empty() + msg + '<br><button class="btn sm" style="margin-top:12px" data-clear-all>' + icons.reset + "مسح التصفية</button></div>";
 
@@ -159,7 +159,7 @@ const VIEWS = (() => {
     const legs = o.legs ? G.legs.filter(v => o.legs.has(v)) : G.legs;
     const multi = G.legs.length > 1;
     const entCount = G.ents.length;
-    return '<tr' + (multi ? ' class="multi"' : "") + '><td data-l="اليوم">' + dateCell(G.d) + '</td><td data-l="الجهة" class="c-ent">' + (multi ? '<span class="legs-n">' + (entCount > 1 ? entCount + " جهات" : G.legs.length + " صفوف") + " · زيارة واحدة</span>" : "") + legs.map(legCell).join("") + (legs.length < G.legs.length ? '<div class="mut sm">+' + (G.legs.length - legs.length) + " خارج التصفية</div>" : "") + '</td><td data-l="الغرض"><button class="tag' + (G.cat === "plan" ? " w" : "") + '" data-f="purp" data-k="' + esc(G.pk) + '">' + esc(G.cat === "plan" ? "خطة المرور" : G.g || CAT[G.cat]) + '</button></td><td data-l="الأفراد"><div class="people">' + G.people.map(p => '<button class="pc' + (p.car ? " car" : "") + (o.keys && !o.keys.has(p.key) ? " dim" : "") + '" data-person="' + esc(p.key) + '" title="' + (p.mixed ? "بالسيارة وبدونها" : p.car ? "بسيارة الهيئة" : "بدون سيارة") + (o.keys && !o.keys.has(p.key) ? " · خارج التصفية" : "") + '">' + (p.car || p.mixed ? icons.car : "") + esc(p.name) + "</button>").join("") + '</div></td><td class="n c-amt" data-l="المستحق">' + money(o.sum, o.miss, o.est) + "</td></tr>";
+    return '<tr class="' + (multi ? "multi" : "") + (o.sum === 0 && !o.miss ? " nomoney" : "") + '"><td data-l="اليوم">' + dateCell(G.d) + '</td><td data-l="الجهة" class="c-ent">' + (multi ? '<span class="legs-n">' + (entCount > 1 ? entCount + " جهات" : G.legs.length + " صفوف") + " · زيارة واحدة</span>" : "") + legs.map(legCell).join("") + (legs.length < G.legs.length ? '<div class="mut sm">+' + (G.legs.length - legs.length) + " خارج التصفية</div>" : "") + '</td><td data-l="الغرض"><button class="tag' + (G.cat === "plan" ? " w" : "") + '" data-f="purp" data-k="' + esc(G.pk) + '">' + esc(G.cat === "plan" ? "خطة المرور" : G.g || CAT[G.cat]) + '</button></td><td data-l="الأفراد"><div class="people">' + G.people.map(p => '<button class="pc' + (p.car ? " car" : "") + (o.keys && !o.keys.has(p.key) ? " dim" : "") + '" data-person="' + esc(p.key) + '" title="' + (p.mixed ? "بالسيارة وبدونها" : p.car ? "بسيارة الهيئة" : "بدون سيارة") + (o.keys && !o.keys.has(p.key) ? " · خارج التصفية" : "") + '">' + (p.car || p.mixed ? icons.car : "") + esc(p.name) + "</button>").join("") + '</div></td><td class="n c-amt" data-l="المستحق">' + money(o.sum, o.miss, o.est) + "</td></tr>";
   }
   function visits(v) {
     const R = currentResult();
@@ -167,7 +167,6 @@ const VIEWS = (() => {
     const sort = SORTS[S.vsort] ? S.vsort : "d-desc";
     const list = sort === "sum" ? [...R.visits].sort((a, b) => R.vm.get(b).sum - R.vm.get(a).sum) : [...R.visits].sort(SORTS[sort][1]);
     let shown = Math.min(list.length, S.vlimit);
-    // Sorted by date, the list is split by month with its own count and total.
     const byMonth = sort === "d-desc" || sort === "d-asc", mt = {};
     if (byMonth) for (const G of list) { const o = mt[G.m] || (mt[G.m] = { n: 0, sum: 0 }); o.n++; o.sum += R.vm.get(G).sum; }
     const rowsOf = (a, z) => list.slice(a, z).map((G, i) => (byMonth && (a + i === 0 || list[a + i - 1].m !== G.m) ? '<tr class="mrow"><td colspan="5"><b>' + UI.mlabel(G.m) + "</b> <span>" + mt[G.m].n + " زيارة · " + fm(mt[G.m].sum) + " جنيه</span></td></tr>" : "") + visitRow(G)).join("");
@@ -212,7 +211,7 @@ const VIEWS = (() => {
       const out = S.excl.includes(it.id), ls = shown(it);
       ls.forEach((l, i) => {
         if (!out) n++;
-        rows += '<tr class="' + (i === 0 ? "first" : "cont") + (it.p.car ? " carline" : "") + (out ? " out" : "") + '">' + (i === 0 ? '<td rowspan="' + ls.length + '" class="sd"><div class="sd-in">' + exBox(it) + "<div>" + UI.dlabel(it.v.d) + '<span class="mut sm">' + UI.wday(it.v.d) + " · " + esc(it.v.g || CAT[it.v.cat]) + "</span></div></div></td>" : "") + '<td class="st">' + esc(l.t) + (l.ex ? ' <span class="tag d">استثناء</span>' : "") + (l.est ? ' <button class="tag d" data-goset="pairs" title="سعر تقديري · حدّد سعر الخط في الإعدادات">تقدير</button>' : "") + '</td><td class="mut sm">' + esc(l.note || "") + legsHtml(l) + '</td><td class="n">' + amt(l.a) + "</td></tr>";
+        rows += '<tr class="' + (i === 0 ? "first" : "cont") + (it.p.car ? " carline" : "") + (out ? " out" : "") + (l.a === 0 ? " nomoney" : "") + '">' + (i === 0 ? '<td rowspan="' + ls.length + '" class="sd"><div class="sd-in">' + exBox(it) + "<div>" + UI.dlabel(it.v.d) + '<span class="mut sm">' + UI.wday(it.v.d) + " · " + esc(it.v.g || CAT[it.v.cat]) + "</span></div></div></td>" : "") + '<td class="st">' + esc(l.t) + (l.ex ? ' <span class="tag d">استثناء</span>' : "") + (l.est ? ' <button class="tag d" data-goset="pairs" title="سعر تقديري · حدّد سعر الخط في الإعدادات">تقدير</button>' : "") + '</td><td class="mut sm">' + esc(l.note || "") + legsHtml(l) + '</td><td class="n">' + amt(l.a) + "</td></tr>";
       });
     }
     return '<div class="tw"><table class="statement"><thead><tr><th>التاريخ</th><th>البيان</th><th>التفصيل</th><th class="n">المبلغ</th></tr></thead><tbody>' + rows + '<tr class="sumrow"><td colspan="3">الإجمالي · ' + P.visits + " زيارة · " + P.items.length + " نشاط · " + n + " بند" + (P.miss ? ' · <span class="nil">' + P.miss + " بلا سعر</span>" : "") + '</td><td class="n">' + fm(P.sum) + "</td></tr></tbody></table></div>";
@@ -220,7 +219,7 @@ const VIEWS = (() => {
 
   function ledger(P, R) {
     const items = withExcluded(P, R).filter(it => shown(it).length);
-    return '<div class="tw"><table class="ledger"><thead><tr><th>اليوم</th><th>جهة المرور</th><th>الغرض</th><th>البنود</th><th class="n">المبلغ</th></tr></thead><tbody>' + items.map(it => '<tr class="' + (S.excl.includes(it.id) ? "out" : "") + '"><td><div class="sd-in">' + exBox(it) + dateCell(it.v.d) + "</div></td><td><b>" + esc(it.v.ent) + '</b><div class="mut sm">' + esc(it.v.city || "مدينة غير معروفة") + (it.v.people.length > 1 ? " · مع " + it.v.people.filter(p => p.key !== P.key).map(p => esc(p.name)).join("، ") : "") + '</div></td><td><span class="tag' + (it.v.cat === "plan" ? " w" : "") + '">' + esc(it.v.g || CAT[it.v.cat]) + "</span>" + (it.p.car ? ' <span class="tag o">' + icons.car + " سيارة</span>" : "") + '</td><td><div class="ln-list">' + shown(it).map(l => '<div class="ln"><span>' + esc(l.t) + "</span><span>" + amt(l.a) + "</span></div>" + legsHtml(l)).join("") + '</div></td><td class="n"><b>' + money(it.sum, it.miss) + "</b></td></tr>").join("") + '<tr class="sumrow"><td colspan="4">الإجمالي · ' + P.visits + ' زيارة · ' + P.items.length + ' نشاط</td><td class="n">' + fm(P.sum) + "</td></tr></tbody></table></div>";
+    return '<div class="tw"><table class="ledger"><thead><tr><th>اليوم</th><th>جهة المرور</th><th>الغرض</th><th>البنود</th><th class="n">المبلغ</th></tr></thead><tbody>' + items.map(it => '<tr class="' + (S.excl.includes(it.id) ? "out" : "") + (it.sum === 0 && !it.miss ? " nomoney" : "") + '"><td><div class="sd-in">' + exBox(it) + dateCell(it.v.d) + "</div></td><td><b>" + esc(it.v.ent) + '</b><div class="mut sm">' + esc(it.v.city || "مدينة غير معروفة") + (it.v.people.length > 1 ? " · مع " + it.v.people.filter(p => p.key !== P.key).map(p => esc(p.name)).join("، ") : "") + '</div></td><td><span class="tag' + (it.v.cat === "plan" ? " w" : "") + '">' + esc(it.v.g || CAT[it.v.cat]) + "</span>" + (it.p.car ? ' <span class="tag o">' + icons.car + " سيارة</span>" : "") + '</td><td><div class="ln-list">' + shown(it).map(l => '<div class="ln"><span>' + esc(l.t) + "</span><span>" + amt(l.a) + "</span></div>" + legsHtml(l)).join("") + '</div></td><td class="n"><b>' + money(it.sum, it.miss) + "</b></td></tr>").join("") + '<tr class="sumrow"><td colspan="4">الإجمالي · ' + P.visits + ' زيارة · ' + P.items.length + ' نشاط</td><td class="n">' + fm(P.sum) + "</td></tr></tbody></table></div>";
   }
 
   function personHead(P) {
@@ -315,7 +314,6 @@ const VIEWS = (() => {
   const numInput = (val, attrs) => '<input class="num" type="text" inputmode="decimal" placeholder="—" ' + attrs + ' value="' + (val == null ? "" : val) + '">';
   const parseNum = s => { s = String(s).replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[٫,]/g, ".").trim(); return s === "" || isNaN(+s) ? null : Math.max(0, +s); };
 
-  // The index is built from the panels on the page, so it always matches what is shown.
   let sObs = null;
   function settingsIndex(v, navAt) {
     const nav = v.querySelector(".set-nav"), panels = [...v.querySelectorAll(".set-body .panel")];

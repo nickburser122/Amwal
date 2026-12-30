@@ -61,7 +61,8 @@ const IO = (() => {
     const out = [];
     const skipNote = (rows, i, j) => { const n = badRows(rows, i, j); return n ? " · " + n + " صف بتاريخ غير صالح سيُتجاهل" : ""; };
     const c = findSheet(sheets, "المدن");
-    const legacy = !findSheet(sheets,'خيارات')?.rows?.some(r => r?.[0] === 'إصدار الإعدادات' && +r[1] >= 12);
+    const savedV = +(findSheet(sheets, "خيارات")?.rows?.find(r => r?.[0] === "إصدار الإعدادات")?.[1]) || 0;
+    const legacy = savedV < 12;
     if (c) out.push({ key: "cities", label: "المدن (السعر · المسافة · بدل السفر)" + skipNote(body(c), 4, 5), n: body(c).length, apply: st => { const pa = acc(), ka = acc(), aa = acc(), seen = new Set(); for (const r of body(c)) { const n = String(r[0] || "").trim(), d = dateOf(r[4], r[5]); if (!n || d.bad) continue; const name = canonCity(n); seen.add(name); if (!blank(r[1])) pa.add(name, per(num(r[1]), d)); if (!blank(r[2])) ka.add(name, per(num(r[2]), d)); if (!blank(r[3])) aa.add(name, per(bool(r[3]), d)); } for (const k of seen) { const value = pa.has(k) ? pa.get(k) : null; st.prices[k] = legacy && CITY_DEFS.some(([c,p]) => c === k && value === p) ? datedPrice(k,value) : value; st.km[k] = ka.has(k) ? ka.get(k) : null; st.allow[k] = aa.has(k) ? aa.get(k) : false; } } });
     const e = findSheet(sheets, "الجهات");
     if (e) out.push({ key: "ents", label: "الجهات (النوع · المدينة)", n: body(e).length, apply: st => { st.entities = st.entities || {}; for (const r of body(e)) { const n = String(r[0] || "").trim(); if (!n) continue; const k = entityKey(n), base = ENTITY_INFO[k], prev = st.entities[k] || {}; const id = locationNumber(r[3]); const o = { ...prev, name: entityName(n), type: String(r[1] || "").trim() || prev.type || base?.type || UNTYPED, city: r[2] ? canonCity(String(r[2]).trim()) : prev.city || base?.city || null }; if (id != null) o.locationId = id; if (!base || base.type !== o.type || base.city !== o.city || (o.locationId ?? base.locationId) !== base.locationId || st.entities[k]) st.entities[k] = o; } } });
@@ -70,7 +71,7 @@ const IO = (() => {
     const g = findSheet(sheets, "الدرجات");
     if (g) out.push({ key: "grades", label: "مبالغ الدرجات" + skipNote(body(g), 3, 4), n: body(g).length, apply: st => { const am = acc(), al = acc(), seen = new Set(); for (const r of body(g)) { const c = clsFrom(r[0]), d = dateOf(r[3], r[4]); if (!c || d.bad) continue; seen.add(c); const a = num(r[1]), b = num(r[2]); if (a != null) am.add(c, per(a, d)); if (b != null) al.add(c, per(b, d)); } for (const c of seen) { if (!am.has(c)) st.classAmount[c] = null; if (!al.has(c)) st.carAllowance[c] = null; } am.each((k, v) => st.classAmount[k] = v); al.each((k, v) => st.carAllowance[k] = v); } });
     const op = findSheet(sheets, "خيارات");
-    if (op) out.push({ key: "options", label: "خيارات الحساب والعرض", n: body(op).length, apply: st => { for (const r of body(op)) { const o = OPTIONS.find(([, l]) => NZ(l) === NZ(r[0])); if (o) st[o[0]] = bool(r[1]); } } });
+    if (op) out.push({ key: "options", label: "خيارات الحساب والعرض", n: body(op).length, apply: st => { for (const r of body(op)) { const o = OPTIONS.find(([, l]) => NZ(l) === NZ(r[0])); if (o && (o[0] !== "hideZero" || savedV >= 13)) st[o[0]] = bool(r[1]); } } });
     const sv = findSheet(sheets, "سعر السيرفيس");
     if (sv) out.push({ key: "service", label: "سعر السيرفيس" + skipNote(body(sv), 1, 2), n: body(sv).length, apply: st => { const pa = acc(); for (const r of body(sv)) { const d = dateOf(r[1], r[2]); if (d.bad) continue; pa.add("s", per(num(r[0]), d)); } pa.each((k, v) => st.servicePrice = v); } });
     const z = findSheet(sheets, "بدون تكلفة");
@@ -82,14 +83,28 @@ const IO = (() => {
     return out;
   }
 
+  const WORKER_WAIT = 30000;
+  const parseHere = async (f, isCsv) => isCsv ? XL.csv(await f.text()) : XL.read(await f.arrayBuffer());
+  const parseInWorker = (f, isCsv) => new Promise((res, rej) => {
+    const w = new Worker(new URL("js/worker.js", document.baseURI));
+    const end = (fn, v) => { clearTimeout(timer); w.terminate(); fn(v); };
+    const timer = setTimeout(() => end(rej, new Error("worker-timeout")), WORKER_WAIT);
+    w.onmessage = e => e.data.sheets ? end(res, e.data.sheets) : end(rej, new Error(e.data.error));
+    w.onerror = e => { e.preventDefault(); end(rej, new Error("worker-failed")); };
+    w.onmessageerror = () => end(rej, new Error("worker-message"));
+    w.postMessage({ f, isCsv });
+  });
+  const parse = (f, isCsv) => parseInWorker(f, isCsv).catch(() => parseHere(f, isCsv));
+
   async function readFile(f) {
     const isCsv = /\.(csv|txt|tsv)$/i.test(f.name);
     if (/\.xls$/i.test(f.name)) throw new Error("xls");
-    const sheets = isCsv ? XL.csv(await f.text()) : await XL.read(await f.arrayBuffer());
-    return { sheets, isCsv };
+    return { sheets: await parse(f, isCsv), isCsv };
   }
 
+  let loadN = 0;
   async function load(f) {
+    const turn = ++loadN;
     let data;
     try { data = await readFile(f); }
     catch (e) {
@@ -97,6 +112,7 @@ const IO = (() => {
       UI.toast(e.message === "xls" ? "صيغة xls القديمة غير مدعومة — احفظ الملف بصيغة xlsx" : "تعذّر قراءة الملف — تأكد أنه xlsx أو csv", { error: true });
       return;
     }
+    if (turn !== loadN) return;
     const all = ENG.analyze(data.sheets);
     const sets = data.isCsv ? [] : readSettings(data.sheets);
     const good = all.filter(r => r.ok);

@@ -34,11 +34,11 @@ const REPORT = (() => {
     return s + " لا غير";
   }
 
-  // Space kept free on every page: printers round borders and text slightly differently from the screen.
   const SAFE = 14;
-  // Compares real positions: scrollHeight never drops below the box height, so it cannot tell how full a page is.
   const full = body => !!body.clientHeight && !!body.lastElementChild && body.lastElementChild.getBoundingClientRect().bottom > body.getBoundingClientRect().bottom - SAFE;
-  const amt = a => a == null ? '<span class="r-nil">غير محدد</span>' : fm2(a);
+  const isZero = l => l.a === 0;
+  const zeroBox = '<span class="r-z">' + fm2(0) + "</span>";
+  const amt = a => a == null ? '<span class="r-nil">غير محدد</span>' : a === 0 ? zeroBox : fm2(a);
 
   function refNo(R) {
     let h = 0;
@@ -64,8 +64,6 @@ const REPORT = (() => {
     return h;
   }
 
-  // Lays rows out on real A4 pages and breaks where the page is actually full, so no row is ever clipped.
-  // groups: rows that must stay together. carry(i) / sub(i): rows shown around a break placed before group i.
   function paginate(st, arabic, o) {
     const host = measureHost(), pages = [];
     host.innerHTML = "";
@@ -122,7 +120,7 @@ const REPORT = (() => {
     const foot = '<tr><td colspan="3">الإجمالي العام</td><td class="c-r">' + t.n + '</td><td class="c-r">' + fm2(t.travel) + '</td><td class="c-r">' + fm2(t.class) + '</td><td class="c-r">' + fm2(t.service) + '</td><td class="c-r">' + fm2(t.allow) + '</td><td class="c-r">' + fm2(R.total) + "</td><td></td></tr>";
     const closing = '<div class="r-close"><div class="r-words"><span>المبلغ الإجمالي</span><b>' + fm2(R.total) + " جنيه</b><p>" + tafqit(R.total) + "</p></div>" + (t.miss ? '<p class="r-warn">ملاحظة: يوجد ' + t.miss + " بند بلا سعر محدد ولم يُحتسب ضمن الإجمالي.</p>" : "") + (t.est ? '<p class="r-warn">ملاحظة: يوجد ' + t.est + " بند انتقال بين جهتين في مدينتين محسوب بسعر تقديري إلى أن يُحدَّد سعر الخط.</p>" : "") + signs(st.org.signs) + "</div>";
     const intro = '<div><div class="r-kpis"><div><span>عدد الزيارات</span><b>' + R.visits.length + "</b></div><div><span>عدد الأفراد</span><b>" + R.persons.length + "</b></div><div><span>مشاركات بالسيارة</span><b>" + t.car + " <small>من " + t.n + '</small></b></div><div class="hero"><span>إجمالي المستحق</span><b>' + fm2(R.total) + " <small>جنيه</small></b></div></div>" + '<div class="r-break">' + [["انتقال ذهاب وعودة", t.travel], ["بدل داخلي", t.class], ["سيرفيس دمنهور", t.service], ["بدل سفر بالسيارة", t.allow]].map(([l, a]) => "<div><span>" + l + "</span><b>" + fm2(a) + '</b><i style="--w:' + (R.total ? Math.round(a / R.total * 100) : 0) + '%"></i></div>').join("") + "</div></div>";
-    const groups = R.persons.map((p, i) => '<tr><td class="c-n">' + (i + 1) + "</td><td><b>" + esc(p.name) + "</b></td><td>" + ENG.clsLabel(p, CLS) + '</td><td class="c-r">' + p.items.length + '</td><td class="c-r">' + fm2(p.k.travel) + '</td><td class="c-r">' + fm2(p.k.class) + '</td><td class="c-r">' + fm2(p.k.service) + '</td><td class="c-r">' + fm2(p.k.allow) + '</td><td class="c-r"><b>' + fm2(p.sum) + "</b>" + (p.miss ? '<small class="r-nil">+' + p.miss + " بلا سعر</small>" : "") + '</td><td class="c-sig"></td></tr>');
+    const groups = R.persons.map((p, i) => '<tr' + (p.sum === 0 && !p.miss ? ' class="r-zero"' : "") + '><td class="c-n">' + (i + 1) + "</td><td><b>" + esc(p.name) + "</b></td><td>" + ENG.clsLabel(p, CLS) + '</td><td class="c-r">' + p.items.length + '</td><td class="c-r">' + fm2(p.k.travel) + '</td><td class="c-r">' + fm2(p.k.class) + '</td><td class="c-r">' + fm2(p.k.service) + '</td><td class="c-r">' + fm2(p.k.allow) + '</td><td class="c-r r-tot"><b>' + (p.sum === 0 && !p.miss ? zeroBox : fm2(p.sum)) + "</b>" + (p.miss ? '<small class="r-nil">+' + p.miss + " بلا سعر</small>" : "") + '</td><td class="c-sig"></td></tr>');
     return paginate(st, arabic, { cls: "r-sum", head: cont => header(st, st.org.title, period + (cont ? " · تابع" : ""), ref), intro, thead, groups, foot, closing, carry: () => "", sub: () => "" });
   }
 
@@ -130,13 +128,13 @@ const REPORT = (() => {
     const all = [...P.items].sort((a, b) => a.v.d < b.v.d ? -1 : a.v.d > b.v.d ? 1 : a.v.ent.localeCompare(b.v.ent, "ar"));
     const items = all.filter(it => it.ls.length);
     const unlisted = all.filter(it => !it.ls.length), inRoute = unlisted.filter(it => it.route).length, noDue = unlisted.length - inRoute;
-    const nLines = items.reduce((s, it) => s + it.ls.length, 0);
+    const nLines = items.reduce((s, it) => s + it.ls.length, 0), nZero = items.reduce((s, it) => s + it.ls.filter(isZero).length, 0);
     const before = [0];
     for (const it of items) before.push(before[before.length - 1] + it.sum);
     const thead = '<thead><tr><th class="c-n">م</th><th class="c-date">التاريخ</th><th>البيان</th><th>التفصيل</th><th class="c-r">المبلغ</th></tr></thead>';
-    const closing = '<div class="r-close"><div class="r-words"><span>صافي المستحق</span><b>' + fm2(P.sum) + " جنيه</b><p>" + tafqit(P.sum) + "</p></div>" + (P.miss ? '<p class="r-warn">ملاحظة: ' + P.miss + " بند بلا سعر محدد ولم يُحتسب.</p>" : "") + (P.est ? '<p class="r-warn">ملاحظة: يوجد ' + P.est + " بند انتقال بين جهتين في مدينتين محسوب بسعر تقديري إلى أن يُحدَّد سعر الخط.</p>" : "") + (unlisted.length ? '<p class="r-decl">زيارات بلا صف مستقل: ' + [inRoute ? inRoute + " ضمن خط سير مجمّع" : "", noDue ? noDue + " بلا مبلغ مستحق" : ""].filter(Boolean).join(" · ") + ".</p>" : "") + '<p class="r-decl">أقر بصحة البيانات الواردة أعلاه وأن الانتقالات تمت فعلياً لأداء أعمال رسمية.</p>' + signs(st.org.signs, "توقيع المستحق") + "</div>";
+    const closing = '<div class="r-close"><div class="r-words"><span>صافي المستحق</span><b>' + fm2(P.sum) + " جنيه</b><p>" + tafqit(P.sum) + "</p></div>" + (nZero ? '<p class="r-decl"><i class="r-key"></i>الصفوف المظللة: بنود بلا مبلغ مستحق (' + nZero + ").</p>" : "") + (P.miss ? '<p class="r-warn">ملاحظة: ' + P.miss + " بند بلا سعر محدد ولم يُحتسب.</p>" : "") + (P.est ? '<p class="r-warn">ملاحظة: يوجد ' + P.est + " بند انتقال بين جهتين في مدينتين محسوب بسعر تقديري إلى أن يُحدَّد سعر الخط.</p>" : "") + (unlisted.length ? '<p class="r-decl">زيارات بلا صف مستقل: ' + [inRoute ? inRoute + " ضمن خط سير مجمّع" : "", noDue ? noDue + " بلا مبلغ مستحق" : ""].filter(Boolean).join(" · ") + ".</p>" : "") + '<p class="r-decl">أقر بصحة البيانات الواردة أعلاه وأن الانتقالات تمت فعلياً لأداء أعمال رسمية.</p>' + signs(st.org.signs, "توقيع المستحق") + "</div>";
     const intro = '<div class="r-person"><div class="big"><span>الاسم</span><b>' + esc(P.name) + "</b></div><div><span>الدرجة</span><b>" + ENG.clsLabel(P, CLS) + "</b></div><div><span>الزيارات</span><b>" + all.length + "</b></div><div><span>بسيارة الهيئة</span><b>" + P.car + "</b></div><div><span>المسافة</span><b>" + UI.fm(P.km) + " <small>كم</small></b></div></div>";
-    const groups = items.map((it, gi) => it.ls.map((l, i) => '<tr class="' + (i ? "cont" : "first") + '">' + (i === 0 ? '<td class="c-n" rowspan="' + it.ls.length + '">' + (gi + 1) + '</td><td class="c-date" rowspan="' + it.ls.length + '"><b>' + UI.dlabel(it.v.d) + "</b><small>" + UI.wday(it.v.d) + (it.v.g ? " · " + esc(it.v.g) : "") + "</small></td>" : "") + '<td class="c-t">' + esc(l.t) + '</td><td class="r-note">' + esc(l.note || "") + '</td><td class="c-r">' + amt(l.a) + "</td></tr>").join(""));
+    const groups = items.map((it, gi) => it.ls.map((l, i) => '<tr class="' + (i ? "cont" : "first") + (isZero(l) ? " r-zero" : "") + (it.ls.every(isZero) ? " r-zero-all" : "") + '">' + (i === 0 ? '<td class="c-n" rowspan="' + it.ls.length + '">' + (gi + 1) + '</td><td class="c-date" rowspan="' + it.ls.length + '"><b>' + UI.dlabel(it.v.d) + "</b><small>" + UI.wday(it.v.d) + (it.v.g ? " · " + esc(it.v.g) : "") + "</small></td>" : "") + '<td class="c-t">' + esc(l.t) + '</td><td class="r-note">' + esc(l.note || "") + '</td><td class="c-r">' + amt(l.a) + "</td></tr>").join(""));
     return paginate(st, arabic, {
       cls: "r-stmt", head: cont => header(st, "كشف بدل انتقال · " + P.name, period + (cont ? " · تابع" : ""), ref), intro, thead, groups, closing,
       carry: i => '<tr class="r-carry"><td colspan="4">رصيد منقول من الصفحة السابقة</td><td class="c-r">' + fm2(before[i]) + "</td></tr>",

@@ -39,6 +39,7 @@ function loadStore() {
           if (rule) S.settings.exceptions = addException(S.settings.exceptions,name,rule.count);
         }
       }
+      if (v < 13) S.settings.hideZero = false;
       if (v < base.v) saveSettings();
     } else S.settings = base;
   } catch (e) { S.settings = base; }

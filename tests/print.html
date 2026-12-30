@@ -3,7 +3,6 @@
 <head>
 <meta charset="utf-8">
 <title>Print test</title>
-<!-- Open in a browser: lays out the real statements and checks that no row is cut off. Saved data is not read or changed. -->
 <link rel="stylesheet" href="../css/style.css">
 <link rel="stylesheet" href="../css/identity.css">
 <style>#report{display:block!important}#app{display:none}</style>
@@ -60,7 +59,6 @@ window.print = () => {};
     return n;
   }
 
-  // Pages that break in the middle of a table must be nearly full.
   function underfilled(host) {
     const pages = [...host.querySelectorAll(".r-page")];
     let n = 0;
@@ -84,6 +82,9 @@ window.print = () => {};
     const hidden = cut(host), sparse = underfilled(host);
     const printed = [...host.querySelectorAll(".r-stmt tbody tr:not(.r-carry)")].reduce((s, r) => s + (+latin(r.lastElementChild.textContent) || 0), 0);
     const money = Math.abs(printed - R.total) < .01;
+    const zeroWant = R.persons.reduce((s, p) => s + p.items.reduce((a, it) => a + it.ls.filter(l => l.a === 0).length, 0), 0);
+    const zeroGot = host.querySelectorAll(".r-stmt tr.r-zero .r-z").length;
+    check("zero rows " + days + " days" + (arabic ? " (arabic digits)" : ""), zeroGot === zeroWant && zeroGot > 0, zeroGot + "/" + zeroWant);
     check("statements " + days + " days" + (arabic ? " (arabic digits)" : ""), got === want && !hidden && !sparse && money, got + "/" + want + " visits, " + hidden + " cut off, " + sparse + " underfilled, rows add up to " + printed.toFixed(2) + " of " + R.total.toFixed(2) + ", " + host.querySelectorAll(".r-page").length + " pages");
     dispatchEvent(new Event("afterprint"));
   }

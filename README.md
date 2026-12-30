@@ -4,10 +4,11 @@ Formerly Mishwar (مشوار) and Addad (عدّاد).
 
 Works out travel allowances (بدلات المرور) from the inspection-visits Excel sheet and produces visit-activity reports. Plain JS, no libraries, runs entirely in the browser.
 
-## Offline edition · settings 12
+## Offline edition · settings 13
 
-Open `index.html` directly with the entire folder present. All fonts (Rubik, IBM Plex Sans Arabic, Readex Pro; OFL), scripts and images are local. On HTTPS, `offline.js` caches the application after a successful first visit. Bump its version on each release. Nothing is sent to a server for processing. Existing storage keys below are retained. No new public URL.
+Open `index.html` directly with the entire folder present. All fonts (Rubik, IBM Plex Sans Arabic, Readex Pro; OFL), scripts and images are local. On HTTPS, `offline.js` caches the application after a successful first visit. Bump its version on each release (currently 17.0). If the cache is unavailable it uses the network, and an uncached page opened offline falls back to the app. Nothing is sent to a server for processing. Existing storage keys below are retained. No new public URL.
 
+- `js/worker.js` reads Excel and CSV files in a background worker. If the worker cannot start (for example when `index.html` is opened directly from disk), fails, or takes over 30 seconds, `js/io.js` reads the file on the page instead.
 - `css/identity.css` provides screen styles inside `@media screen`; print styles live in `css/style.css`. The price appendix now gives dated return fares alongside dated one-way fares.
 - `js/stats.js`: Alt+5 opens monthly car use. The numerator for days per car visit is the calendar span selected (default: first through last uploaded visit, clipped to selected months). Mixed visits count once if a matching car activity remains. The gap statistic averages elapsed days between distinct usage dates in each month. No vehicle identity is present in the source. Alt+6 compares current counts and competition ranks with the whole upload including excluded activities. Both tables export XLSX.
 - All 23 built-in city fares use the previous rate through 2026-12-09 and the revised rate from 2026-12-10 (10 December is the first day at the new rate). Existing or legacy workbook scalar fares equal to the previous defaults are upgraded; other custom prices and timelines remain authoritative. New backup workbooks mark the settings version to preserve intentional single-rate overrides.
@@ -42,7 +43,7 @@ All costing is done per person per day by `dayPlans()` in `js/engine.js`; stops 
   * Setting: *أكثر من مدينة في اليوم: خط سير واحد* (on by default). Turn it off for the old per-place round trips.
 - **Line prices (الخطوط بين المدن):** the Settings tab lists every city pair that appears in the file, flagged ones first. Type only the empty ones; prices are stored once per pair, in one direction for both ways, and reused for every day. A price above going via Damanhour is marked *راجعه*.
 - **Route in one line (دمج خط السير في بند واحد):** a chained day shows a single line, `من دمنهور إلى A ثم B ثم C والعودة`, with the whole route fare and a note listing the parts (`18 + 10 + 18`). It is attached to the first stop of the route; the other stops keep only their own lines. Totals, savings and flags do not change. Setting `mergeTrips` (on by default); turn it off to see the per-leg lines again.
-- **Hide zero lines (إخفاء البنود التي قيمتها صفر):** lines worth 0 (same-city hops, the repeated internal fee, zero-cost entities, car trips without allowance) are left out of the statements, the ledger, the printed reports and the Excel lines sheet; an activity left with no lines is skipped there. Lines with no price are never hidden. Setting `hideZero` (on by default). Filters by item kind still see every line.
+- **Hide zero lines (إخفاء البنود التي قيمتها صفر):** lines worth 0 (same-city hops, the repeated internal fee, zero-cost entities, car trips without allowance) are shown by default. On paper they have a grey background, a hatched amount cell and a dashed box around 0.00, with a key above the signatures, so they stay distinct in black and white. Turning on `hideZero` leaves them out of the statements, the ledger, the printed reports and the Excel lines sheet; an activity left with no lines is skipped there. Lines with no price are never hidden. Upgrading from settings 12 or earlier, or importing an older backup, resets this switch to off once; later choices are kept. Filters by item kind still see every line.
 - Stops with the car, zero-cost entities, Damanhour entities, unknown cities and cities without a price stay outside the trip and are costed as before.
 - "If no car" savings are computed on the whole day, so they always reconcile with the totals.
 
@@ -107,7 +108,7 @@ One sheet with the header row `اليوم | جهة المرور | الغرض م�
 localStorage only: `addad2.settings` (now also `internalOnce`, `chainTrips`, `mergeTrips`, `hideZero`, `pairs`, `branchService`, and entity location IDs), `addad2.data`, `addad3.ui` (filters, view, exclusions), `addad3.act` (report options), `addad2.theme`. Old `sel` people tabs are migrated into the people filter.
 
 ## Files
-`index.html` · `css/style.css` · `js/{data,xlsx,ui,coins,timeline,engine,picker,people,filters,io,report,activity,views,stats,app}.js` · `images/` · `tests/sanity.js` (`node tests/sanity.js`: real-tariff scenarios and invariants for the cost rules) · `tests/ui.js` (`npm i --no-save jsdom` then `node tests/ui.js`: boots the real app and drives settings, editor, import/export, reports) · `tests/print.html` (print layout, runs in a browser)
+`index.html` · `css/style.css` · `js/{data,xlsx,worker,ui,coins,timeline,engine,picker,people,filters,io,report,activity,views,stats,app}.js` · `images/` · `tests/sanity.js` (`node tests/sanity.js`: real-tariff scenarios and invariants for the cost rules) · `tests/ui.js` (`npm i --no-save jsdom` then `node tests/ui.js`: boots the real app and drives settings, editor, import/export, reports) · `tests/print.html` (print layout, runs in a browser) · `tests/worker.html` (file reading with and without the worker, runs in a browser over HTTP)
 
 ## Not yet
 - Old `.xls` format (save as xlsx).
@@ -127,5 +128,5 @@ Every price and every grade can stay a single value (nothing changes) or carry p
 ## Statements display
 
 - Merged route lines expand to their legs («الأجزاء»); excluding any stop of a merged route in edit mode excludes the whole route.
-- A «إظهار N بند صفري» button (statement and ledger views) reveals hidden zero lines for the session without changing the saved setting.
+- A «إظهار N بند صفري» button (statement and ledger views) appears when zero lines are hidden and reveals them for the session without changing the saved setting.
 - Settings: a «العرض» panel holds the merge and hide-zero switches; an «أسعار مطلوبة» panel lists unpriced cities and city pairs with inline entry.

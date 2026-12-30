@@ -44,10 +44,10 @@ module.exports = { boot, check, wait, summary };
 
 if (require.main === module) {
   (async () => {
-    const A = await boot({ v: 9, people: { "شلتوت": { name: "شلتوت", cls: 2 } } });
+    const A = await boot({ v: 9, hideZero: true, people: { "شلتوت": { name: "شلتوت", cls: 2 } } });
     check("migration: شلتوت first class", A.T.S.settings.people["شلتوت"].cls, 1);
     check("migration: settings version bumped", JSON.parse(A.w.localStorage.getItem("addad2.settings")).v, A.T.S.settings.v);
-    check("defaults: merge and hide-zero are on", [A.T.S.settings.mergeTrips, A.T.S.settings.hideZero], [true, true]);
+    check("defaults: merge is on and zero rows are shown", [A.T.S.settings.mergeTrips, A.T.S.settings.hideZero], [true, false]);
     for (const [tab, pv] of [["dash"], ["visits"], ["people", "table"], ["people", "statement"], ["people", "ledger"], ["cars"], ["ranking"], ["prices"]]) {
       const el = await A.go(tab, pv);
       check("renders " + tab + (pv ? "/" + pv : ""), el.innerHTML.length > 200, true);
@@ -152,6 +152,7 @@ if (require.main === module) {
     const load = rows => { C.T.S.raw = rows; C.T.S.excl = []; C.T.S.editMode = false; C.T.S.showZero = false; C.T.S.filters.people = [key]; C.w.eval("rebuild()"); };
     const statementRows = () => C.$$("table.statement tbody tr:not(.sumrow)").length;
     C.T.S.settings.people[key] = { name: "غادة", cls: 1 };
+    C.T.S.settings.hideZero = true;
     load([mk("كفر الدوار طلاب"), mk("ابو حمص"), mk("الشرطة")]);
     await C.go("people", "statement");
     check("route: one expandable details block", C.$$("table.statement details.legs").length, 1);
@@ -201,7 +202,6 @@ if (require.main === module) {
 
     const D = await boot();
     await D.go("visits");
-    // Newest first, 200 rows at a time: only the months of the first batch have headings yet.
     check("visits: one heading per month", D.$$(".vt .mrow").length, new Set(D.T.ENG.M.visits.slice(-200).map(v => v.m)).size);
     D.$("[data-cp]").click(); await wait(250);
     check("strip: one tap filters to that person", D.T.S.filters.people, [D.$("[data-cp]").dataset.cp]);
@@ -235,7 +235,7 @@ if (require.main === module) {
     const rp = E.$$(".r-page").map(x => x.textContent).join(" ");
     check("printed report shows the grade change", rp.includes("الثالثة ثم الأولى"), true);
     check("printed report keeps one route line", (rp.match(/والعودة/g) || []).length >= 2, true);
-    check("printed report has no zero-fee rows", E.$$(".r-stmt tbody tr").filter(r => /^[0٠]$/.test(r.lastElementChild.textContent.trim())).length, 0);
+    check("printed report marks the zero row", E.$$(".rp-pages .r-stmt tr.r-zero .r-z").length, 1);
     E.w.document.dispatchEvent(new E.w.KeyboardEvent("keydown", { key: "Escape" })); await wait(250);
     E.T.ACT.dialog(); await wait(300);
     check("activity report opens", E.$$(".modal.show").length >= 1, true);
