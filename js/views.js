@@ -7,7 +7,7 @@ const VIEWS = (() => {
   const goSet = id => { S.tab = "prices"; saveUi(); render(); requestAnimationFrame(() => document.getElementById(id === "pairs" ? "pair-map" : "ent-map")?.scrollIntoView({ behavior: "smooth", block: "start" })); };
   const amt = a => a == null ? '<i class="nil">غير محدد</i>' : fm(a);
   const C1 = "var(--c1)", C2 = "var(--c2)", C3 = "var(--c3)";
-  const emptyBox = msg => '<div class="panel empty">' + ENGRAVE.canvas("seal", [3, 1, 3, 1, 3, 1], "empty-art") + msg + '<br><button class="btn sm" style="margin-top:12px" data-clear-all>' + icons.reset + "مسح التصفية</button></div>";
+  const emptyBox = msg => '<div class="panel empty">' + COINS.empty() + msg + '<br><button class="btn sm" style="margin-top:12px" data-clear-all>' + icons.reset + "مسح التصفية</button></div>";
 
   document.addEventListener("click", e => {
     const c = e.target.closest("[data-clear-all]");
@@ -36,7 +36,7 @@ const VIEWS = (() => {
           </div>
           <p class="private"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></svg>تتم معالجة الملفات على جهازك فقط</p>
         </div>
-        <div class="start-art">${ENGRAVE.canvas("start", [5, 8, 5, 9, 6, 8, 5, 7])}</div>
+        <div class="start-art">${COINS.scene()}</div>
       </div>
     </section>`;
     v.querySelector("#drop-zone").onclick = () => document.getElementById("file-input").click();
@@ -99,7 +99,7 @@ const VIEWS = (() => {
     const pulse = {};
     for (const it of R.items) { const k = nM > 3 ? it.v.m : it.v.d; pulse[k] = (pulse[k] || 0) + it.sum; }
     h += '<div class="kpis">' +
-      '<div class="kpi hero">' + ENGRAVE.canvas("plate", Object.keys(pulse).sort().slice(-16).map(k => pulse[k])) + '<span class="k-l">إجمالي المستحق</span><span class="k-v">' + fm(total) + "<small>جنيه</small></span><span class=\"k-s\">" + (prev ? delta(total, prev.sum) + " عن " + esc(prev.label) + " · " + fm(prev.sum) : nM > 1 ? fm(total / nM) + " / شهر" : "") + (miss ? " · +" + miss + " بلا سعر" : "") + "</span></div>" +
+      '<div class="kpi hero">' + COINS.stacks(Object.keys(pulse).sort().map(k => pulse[k])) + '<span class="k-l">إجمالي المستحق</span><span class="k-v">' + fm(total) + "<small>جنيه</small></span><span class=\"k-s\">" + (prev ? delta(total, prev.sum) + " عن " + esc(prev.label) + " · " + fm(prev.sum) : nM > 1 ? fm(total / nM) + " / شهر" : "") + (miss ? " · +" + miss + " بلا سعر" : "") + "</span></div>" +
       '<div class="kpi"><span class="k-l">الزيارات</span><span class="k-v">' + vis.length + '</span>' + (R.paidOnly ? '<span class="k-scope">الزيارات ذات التكلفة فقط</span>' : '') + '<span class="k-s">' + (prev ? delta(vis.length, prev.n) + " · " : "") + parts + " نشاط فردي · " + days.size + " يوم</span></div>" +
       '<div class="kpi"><span class="k-l">تكلفة الزيارة</span><span class="k-v">' + fm(Math.round(vis.length ? total / vis.length : 0)) + '<small>جنيه</small></span><span class="k-s">' + fm(Math.round(parts ? total / parts : 0)) + " لكل نشاط فردي</span></div>" +
       '<div class="kpi"><span class="k-l">وفّرته سيارة الهيئة</span><span class="k-v">' + fm(saved) + '<small>جنيه</small></span><span class="k-s">' + carVisits + " زيارة بالسيارة · " + pct(carVisits, vis.length) + "%<br>" + pc + ' نشاط بالسيارة</span><div class="ratio"><i style="width:' + pct(carVisits, vis.length) + '%"></i></div></div>' +

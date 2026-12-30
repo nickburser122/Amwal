@@ -77,8 +77,7 @@ function applyTheme() {
   const t = S.theme === "system" ? (darkMq.matches ? "dark" : "light") : S.theme;
   document.documentElement.dataset.theme = t;
   const tc = document.querySelector('meta[name="theme-color"]');
-  if (tc) tc.content = t === "dark" ? "#0e1514" : "#edf1ef";
-  ENGRAVE.redraw();
+  if (tc) tc.content = t === "dark" ? "#12151b" : "#eef2f6";
   const b = document.getElementById("theme-btn");
   if (b) { b.innerHTML = UI.icons[S.theme === "system" ? "auto" : S.theme === "dark" ? "moon" : "sun"]; b.title = { system: "المظهر: تلقائي", dark: "المظهر: داكن", light: "المظهر: فاتح" }[S.theme]; b.setAttribute("aria-label", b.title); }
 }
@@ -240,7 +239,7 @@ if (location.protocol === "https:") {
   mark.onload = () => {
     const c = document.createElement("canvas"), g = c.getContext("2d");
     c.width = c.height = 180;
-    g.fillStyle = "#12312d";
+    g.fillStyle = "#c5daee";
     g.fillRect(0, 0, 180, 180);
     g.drawImage(mark, 0, 0, 180, 180);
     const l = document.createElement("link");

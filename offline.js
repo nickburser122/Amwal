@@ -1,6 +1,6 @@
 const prefix = 'addad:'+self.registration.scope+':';
-const version = prefix+'15.0';
-const files = ['index.html','css/style.css','css/identity.css','images/logo.svg',...['light','regular','medium','semibold','bold','display'].map(n=>'fonts/'+n+'.ttf'),...['data','xlsx','ui','engrave','timeline','engine','picker','people','filters','io','report','activity','views','stats','app'].map(n=>'js/'+n+'.js')];
+const version = prefix+'16.0';
+const files = ['index.html','css/style.css','css/identity.css','images/logo.svg',...['light','regular','medium','semibold','bold'].map(n=>'fonts/'+n+'.ttf'),...['rubik-arabic','rubik-latin','plex-arabic-400','plex-arabic-500','plex-arabic-600','plex-latin-400','plex-latin-500','plex-latin-600'].map(n=>'fonts/'+n+'.woff2'),...['data','xlsx','ui','coins','timeline','engine','picker','people','filters','io','report','activity','views','stats','app'].map(n=>'js/'+n+'.js')];
 const assets = new Set(files.map(f=>new URL(f,self.registration.scope).href));
 self.addEventListener('install',event=>event.waitUntil(caches.open(version).then(cache=>cache.addAll(files.map(f=>new Request(new URL(f,self.registration.scope),{cache:'reload'}))))));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith(prefix)&&k!==version).map(k=>caches.delete(k))))));

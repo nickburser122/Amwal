@@ -3,22 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#edf1ef">
+<meta name="theme-color" content="#eef2f6">
 <meta name="color-scheme" content="dark light">
 <meta name="description" content="أموال: حساب بدلات الانتقال والمرور من ملف Excel وإصدار كشوف PDF رسمية">
 <title>أموال · بدلات المرور</title>
 <link rel="icon" type="image/svg+xml" href="images/logo.svg">
-<link rel="preload" href="fonts/regular.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="preload" href="fonts/display.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="fonts/rubik-arabic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/plex-arabic-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/identity.css">
-<script>(function(){var t="system";try{t=localStorage.getItem("addad2.theme")||"system"}catch(e){}if(t==="system")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t;var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==="dark"?"#0e1514":"#edf1ef"})()</script>
+<script>(function(){var t="system";try{t=localStorage.getItem("addad2.theme")||"system"}catch(e){}if(t==="system")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t;var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==="dark"?"#12151b":"#eef2f6"})()</script>
 </head>
 <body>
 <div class="wrap">
   <header class="topbar" id="top-bar">
     <div class="brand">
-      <svg class="logo" viewBox="0 0 100 100" role="img" aria-label="شعار أموال"><path class="lg-a" d="M48 4A40 40 0 0 0 48 84Z"/><path class="lg-b" d="M52 16h19v9.600H52zM52 33.600h36v9.600H52zM52 51.200h40v9.600H52zM52 68.800h36v9.600H52zM52 86.400h19V96H52z"/></svg>
+      <svg class="logo" viewBox="0 0 100 100" role="img" aria-label="شعار أموال"><g class="lg-a"><rect x="5" y="18" width="42" height="16" rx="8"/><rect x="5" y="38" width="42" height="16" rx="8"/><rect x="5" y="58" width="42" height="16" rx="8"/><rect x="5" y="78" width="42" height="16" rx="8"/><rect x="53" y="58" width="42" height="16" rx="8"/><rect x="53" y="78" width="42" height="16" rx="8"/></g><circle class="lg-b" cx="74" cy="32" r="21"/></svg>
       <div><h1>أموال</h1><p id="file-info">بدلات وانتقالات المرور</p></div>
     </div>
     <div class="top-actions" id="top-actions"></div>
@@ -31,7 +31,7 @@
 <script src="js/data.js"></script>
 <script src="js/xlsx.js"></script>
 <script src="js/ui.js"></script>
-<script src="js/engrave.js"></script>
+<script src="js/coins.js"></script>
 <script src="js/timeline.js"></script>
 <script src="js/engine.js"></script>
 <script src="js/picker.js"></script>

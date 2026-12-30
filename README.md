@@ -6,7 +6,7 @@ Works out travel allowances (بدلات المرور) from the inspection-visits
 
 ## Offline edition · settings 12
 
-Open `index.html` directly with the entire folder present. All fonts (Readex Pro, OFL), scripts and images are local. On HTTPS, `offline.js` caches the application after a successful first visit. Bump its version on each release. Nothing is sent to a server for processing. Existing storage keys below are retained. No new public URL.
+Open `index.html` directly with the entire folder present. All fonts (Rubik, IBM Plex Sans Arabic, Readex Pro; OFL), scripts and images are local. On HTTPS, `offline.js` caches the application after a successful first visit. Bump its version on each release. Nothing is sent to a server for processing. Existing storage keys below are retained. No new public URL.
 
 - `css/identity.css` provides screen styles inside `@media screen`; print styles live in `css/style.css`. The price appendix now gives dated return fares alongside dated one-way fares.
 - `js/stats.js`: Alt+5 opens monthly car use. The numerator for days per car visit is the calendar span selected (default: first through last uploaded visit, clipped to selected months). Mixed visits count once if a matching car activity remains. The gap statistic averages elapsed days between distinct usage dates in each month. No vehicle identity is present in the source. Alt+6 compares current counts and competition ranks with the whole upload including excluded activities. Both tables export XLSX.
@@ -72,10 +72,10 @@ All costing is done per person per day by `dayPlans()` in `js/engine.js`; stops 
 - Visits without a row of their own (merged into a route, or nothing due) are counted in a note above the signatures.
 - Open `tests/print.html` in a browser after changing print styles. It checks for missing or cut-off rows, half-empty pages, and that the printed rows add up to the total. Results are in the console.
 
-## Identity (v6)
-- Quiet green-grey surfaces, verdigris accent, a little brass, one deep green plate for the total. Colours for both themes are CSS variables at the top of `css/identity.css`. Headings and large figures use Alexandria (`fonts/display.ttf`, OFL), all other text Readex Pro.
-- The mark is a half disc facing a stack of notes. `UI.logo()` builds it, `index.html` inlines it for the header, `images/logo.svg` is the favicon and the source of the apple-touch icon. Printed reports use it in black and green.
-- `js/engrave.js` draws banknote line engraving live on canvas. The total card's rosette takes its outline from the amounts in view; each person's seal comes from their own amounts across the whole file. It pauses off screen and stays still with reduced motion.
+## Identity (v7)
+- Cool pale surfaces, a powder-blue plate for the total, a plum accent, gold and rose coins. Colours for both themes are CSS variables at the top of `css/identity.css`. Headings and large figures use Rubik; everything that is read or compared uses IBM Plex Sans Arabic (both OFL, local woff2 in `fonts/`). Printed reports keep Readex Pro so their page breaks do not move.
+- The mark is two stacks of coins with one coin landing on the shorter stack. `UI.logo()` builds it, `index.html` inlines it for the header, `images/logo.svg` is the favicon and the source of the apple-touch icon. Printed reports use it in black and green.
+- `js/coins.js` draws the coins as SVG. The total card has one stack per month (per day when the view covers three months or fewer), up to the latest nine, oldest on the right; height follows the amount and the highest stack is rose. Only added coins drop in when a filter changes. Each person has a coin whose colour comes from their name. Everything stays still with reduced motion.
 
 ## Finding people (v6)
 - `js/people.js`: a one-tap strip of names under the months (Ctrl/⌘ click adds), and "كل الأفراد", a directory sorted by amount, visits or letter. Tap or type a letter to jump to it.
@@ -107,7 +107,7 @@ One sheet with the header row `اليوم | جهة المرور | الغرض م�
 localStorage only: `addad2.settings` (now also `internalOnce`, `chainTrips`, `mergeTrips`, `hideZero`, `pairs`, `branchService`, and entity location IDs), `addad2.data`, `addad3.ui` (filters, view, exclusions), `addad3.act` (report options), `addad2.theme`. Old `sel` people tabs are migrated into the people filter.
 
 ## Files
-`index.html` · `css/style.css` · `js/{data,xlsx,ui,engrave,timeline,engine,picker,people,filters,io,report,activity,views,stats,app}.js` · `images/` · `tests/sanity.js` (`node tests/sanity.js`: real-tariff scenarios and invariants for the cost rules) · `tests/ui.js` (`npm i --no-save jsdom` then `node tests/ui.js`: boots the real app and drives settings, editor, import/export, reports) · `tests/print.html` (print layout, runs in a browser)
+`index.html` · `css/style.css` · `js/{data,xlsx,ui,coins,timeline,engine,picker,people,filters,io,report,activity,views,stats,app}.js` · `images/` · `tests/sanity.js` (`node tests/sanity.js`: real-tariff scenarios and invariants for the cost rules) · `tests/ui.js` (`npm i --no-save jsdom` then `node tests/ui.js`: boots the real app and drives settings, editor, import/export, reports) · `tests/print.html` (print layout, runs in a browser)
 
 ## Not yet
 - Old `.xls` format (save as xlsx).

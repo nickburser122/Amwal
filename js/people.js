@@ -2,7 +2,7 @@
 const PEOPLE = (() => {
   const { esc, fm, icons } = UI;
   const SORT = { sum: "المبلغ", visits: "الزيارات", name: "أبجدي" };
-  let sort = "sum", cache = { k: "", v: [] }, sig = { items: null, map: new Map() };
+  let sort = "sum", cache = { k: "", v: [] };
 
   // Everyone under the current filters, ignoring the people filter itself, so choices stay visible after picking one.
   function all() {
@@ -19,20 +19,8 @@ const PEOPLE = (() => {
   const sorted = by => [...all()].sort((a, b) => by === "name" ? byName(a, b) : b[by] - a[by] || byName(a, b));
   const letter = p => ENG.personKey(p.name).charAt(0).toUpperCase() || "؟";
 
-  // A person's seal is drawn from their own amounts across the whole file, so it stays the same under any filter.
-  function signature(key) {
-    if (sig.items !== ENG.M.items) {
-      const b = bounds(), a = Date.parse(b.a), span = Date.parse(b.z) - a + 864e5;
-      sig = { items: ENG.M.items, map: new Map() };
-      for (const it of ENG.M.items) {
-        let s = sig.map.get(it.p.key);
-        if (!s) sig.map.set(it.p.key, s = Array(9).fill(0));
-        s[Math.min(8, Math.floor((Date.parse(it.v.d) - a) / span * 9))] += it.sum;
-      }
-    }
-    return sig.map.get(key) || [];
-  }
-  const seal = (key, name, cls) => '<span class="seal' + (cls ? " " + cls : "") + '" aria-hidden="true">' + ENGRAVE.canvas("seal", signature(key), "seal-c") + "<b>" + esc(String(name).trim().charAt(0)) + "</b></span>";
+  // A person's coin: its colour comes from the name, so it stays the same everywhere.
+  const seal = (key, name, cls) => '<span class="seal ' + COINS.tone(key) + (cls ? " " + cls : "") + '" aria-hidden="true"><b>' + esc(String(name).trim().charAt(0)) + "</b></span>";
 
   function pick(key, add) {
     const cur = S.filters.people;
