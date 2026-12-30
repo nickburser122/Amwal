@@ -7,7 +7,7 @@ const VIEWS = (() => {
   const goSet = id => { S.tab = "prices"; saveUi(); render(); requestAnimationFrame(() => document.getElementById(id === "pairs" ? "pair-map" : "ent-map")?.scrollIntoView({ behavior: "smooth", block: "start" })); };
   const amt = a => a == null ? '<i class="nil">غير محدد</i>' : fm(a);
   const C1 = "var(--c1)", C2 = "var(--c2)", C3 = "var(--c3)";
-  const emptyBox = msg => '<div class="panel empty"><img src="images/empty.svg" width="240" height="150" alt="">' + msg + '<br><button class="btn sm" style="margin-top:12px" data-clear-all>' + icons.reset + "مسح التصفية</button></div>";
+  const emptyBox = msg => '<div class="panel empty">' + ENGRAVE.canvas("seal", [3, 1, 3, 1, 3, 1], "empty-art") + msg + '<br><button class="btn sm" style="margin-top:12px" data-clear-all>' + icons.reset + "مسح التصفية</button></div>";
 
   document.addEventListener("click", e => {
     const c = e.target.closest("[data-clear-all]");
@@ -36,7 +36,7 @@ const VIEWS = (() => {
           </div>
           <p class="private"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></svg>تتم معالجة الملفات على جهازك فقط</p>
         </div>
-        <img class="start-art" src="images/notes.svg" width="640" height="560" alt="">
+        <div class="start-art">${ENGRAVE.canvas("start", [5, 8, 5, 9, 6, 8, 5, 7])}</div>
       </div>
     </section>`;
     v.querySelector("#drop-zone").onclick = () => document.getElementById("file-input").click();
@@ -96,8 +96,10 @@ const VIEWS = (() => {
     if (unkN || miss) h += '<div class="alert">' + icons.warn + "<span>" + (unkN ? unkN + " جهة بلا مدينة" : "") + (unkN && miss ? " · " : "") + (miss ? miss + " بند بلا سعر" : "") + '</span><button class="btn sm" data-goset>مراجعة</button></div>';
     if (R.est) h += '<div class="alert">' + icons.warn + "<span>" + R.est + " بند انتقال بين مدينتين بسعر تقديري إلى أن يُحدَّد سعر الخط</span>" + '<button class="btn sm" data-goset="pairs">تحديد الأسعار</button></div>';
 
+    const pulse = {};
+    for (const it of R.items) { const k = nM > 3 ? it.v.m : it.v.d; pulse[k] = (pulse[k] || 0) + it.sum; }
     h += '<div class="kpis">' +
-      '<div class="kpi hero"><span class="k-l">إجمالي المستحق</span><span class="k-v">' + fm(total) + "<small>جنيه</small></span><span class=\"k-s\">" + (prev ? delta(total, prev.sum) + " عن " + esc(prev.label) + " · " + fm(prev.sum) : nM > 1 ? fm(total / nM) + " / شهر" : "") + (miss ? " · +" + miss + " بلا سعر" : "") + "</span></div>" +
+      '<div class="kpi hero">' + ENGRAVE.canvas("plate", Object.keys(pulse).sort().slice(-16).map(k => pulse[k])) + '<span class="k-l">إجمالي المستحق</span><span class="k-v">' + fm(total) + "<small>جنيه</small></span><span class=\"k-s\">" + (prev ? delta(total, prev.sum) + " عن " + esc(prev.label) + " · " + fm(prev.sum) : nM > 1 ? fm(total / nM) + " / شهر" : "") + (miss ? " · +" + miss + " بلا سعر" : "") + "</span></div>" +
       '<div class="kpi"><span class="k-l">الزيارات</span><span class="k-v">' + vis.length + '</span>' + (R.paidOnly ? '<span class="k-scope">الزيارات ذات التكلفة فقط</span>' : '') + '<span class="k-s">' + (prev ? delta(vis.length, prev.n) + " · " : "") + parts + " نشاط فردي · " + days.size + " يوم</span></div>" +
       '<div class="kpi"><span class="k-l">تكلفة الزيارة</span><span class="k-v">' + fm(Math.round(vis.length ? total / vis.length : 0)) + '<small>جنيه</small></span><span class="k-s">' + fm(Math.round(parts ? total / parts : 0)) + " لكل نشاط فردي</span></div>" +
       '<div class="kpi"><span class="k-l">وفّرته سيارة الهيئة</span><span class="k-v">' + fm(saved) + '<small>جنيه</small></span><span class="k-s">' + carVisits + " زيارة بالسيارة · " + pct(carVisits, vis.length) + "%<br>" + pc + ' نشاط بالسيارة</span><div class="ratio"><i style="width:' + pct(carVisits, vis.length) + '%"></i></div></div>' +
@@ -165,10 +167,14 @@ const VIEWS = (() => {
     const sort = SORTS[S.vsort] ? S.vsort : "d-desc";
     const list = sort === "sum" ? [...R.visits].sort((a, b) => R.vm.get(b).sum - R.vm.get(a).sum) : [...R.visits].sort(SORTS[sort][1]);
     let shown = Math.min(list.length, S.vlimit);
-    let h = '<section class="panel"><div class="panel-hd"><div><h2>الزيارات</h2><p>' + list.length + " زيارة · " + R.items.length + " نشاط فردي · " + fm(R.total) + ' جنيه</p>' + (R.paidOnly ? '<span class="k-scope">الزيارات ذات التكلفة فقط</span>' : '') + '</div><span id="v-sort"></span></div><p class="note sm defn">' + icons.info + "<span><b>الزيارة</b>: صفوف خطة المرور في الموقع نفسه واليوم نفسه تُحسب زيارة واحدة. لأي غرض آخر، يُحسب كل صف زيارة مستقلة. <b>النشاط الفردي</b>: مشاركة فرد واحد في صف واحد، وعليه يُحسب المبلغ والسيارة.</span></p>";
-    h += '<div class="tw"><table class="vt"><thead><tr><th>اليوم</th><th>جهة المرور والمدينة</th><th>الغرض</th><th>القائمون بالمرور</th><th class="n">المستحق</th></tr></thead><tbody>';
+    // Sorted by date, the list is split by month with its own count and total.
+    const byMonth = sort === "d-desc" || sort === "d-asc", mt = {};
+    if (byMonth) for (const G of list) { const o = mt[G.m] || (mt[G.m] = { n: 0, sum: 0 }); o.n++; o.sum += R.vm.get(G).sum; }
+    const rowsOf = (a, z) => list.slice(a, z).map((G, i) => (byMonth && (a + i === 0 || list[a + i - 1].m !== G.m) ? '<tr class="mrow"><td colspan="5"><b>' + UI.mlabel(G.m) + "</b> <span>" + mt[G.m].n + " زيارة · " + fm(mt[G.m].sum) + " جنيه</span></td></tr>" : "") + visitRow(G)).join("");
+    let h = '<section class="panel"><div class="panel-hd"><div><h2>الزيارات</h2><p>' + list.length + " زيارة · " + R.items.length + " نشاط فردي · " + fm(R.total) + ' جنيه</p>' + (R.paidOnly ? '<span class="k-scope">الزيارات ذات التكلفة فقط</span>' : '') + '</div><span id="v-sort"></span></div><details class="defn"><summary>' + icons.info + "كيف تُحسب الزيارة والنشاط؟</summary><p><b>الزيارة</b>: صفوف خطة المرور في الموقع نفسه واليوم نفسه تُحسب زيارة واحدة. لأي غرض آخر، يُحسب كل صف زيارة مستقلة. <b>النشاط الفردي</b>: مشاركة فرد واحد في صف واحد، وعليه يُحسب المبلغ والسيارة.</p></details>";
+    h += '<div class="tw flow"><table class="vt"><thead><tr><th>اليوم</th><th>جهة المرور والمدينة</th><th>الغرض</th><th>القائمون بالمرور</th><th class="n">المستحق</th></tr></thead><tbody>';
     if (!list.length) h += '<tr><td colspan="5" class="empty">لا نتائج <button class="btn sm" data-clear-all>مسح التصفية</button></td></tr>';
-    h += list.slice(0, shown).map(visitRow).join("");
+    h += rowsOf(0, shown);
     h += '</tbody></table></div><div class="more" id="v-more">' + (list.length > shown ? '<span class="mut sm">' + shown + " من " + list.length + "</span>" : "") + "</div></section>";
     v.innerHTML = h;
     v.querySelector("#v-sort").appendChild(UI.single({ label: "ترتيب", value: sort, options: Object.entries(SORTS).map(([k, [l]]) => ({ v: k, l })), onChange: s => { S.vsort = s; S.vlimit = 200; saveUi(); visits(v); } }));
@@ -177,9 +183,9 @@ const VIEWS = (() => {
     if (list.length > shown) {
       vObs = new IntersectionObserver(es => {
         if (!es[0].isIntersecting) return;
-        const next = list.slice(shown, shown + 150);
-        tb.insertAdjacentHTML("beforeend", next.map(visitRow).join(""));
-        shown += next.length; S.vlimit = shown;
+        const end = Math.min(list.length, shown + 150);
+        tb.insertAdjacentHTML("beforeend", rowsOf(shown, end));
+        shown = end; S.vlimit = shown;
         more.innerHTML = shown < list.length ? '<span class="mut sm">' + shown + " من " + list.length + "</span>" : "";
         if (shown >= list.length) vObs.disconnect();
       }, { rootMargin: "600px" });
@@ -218,7 +224,7 @@ const VIEWS = (() => {
   }
 
   function personHead(P) {
-    return '<div class="ph"><div class="who"><div class="avatar">' + esc(P.name.trim().charAt(0)) + '</div><div><h2>' + esc(P.name) + '</h2><div class="row" style="margin-top:6px"><span data-cls-slot="' + esc(P.key) + '"></span></div></div></div><div class="row tags"><span class="tag">' + P.visits + ' زيارة · ' + P.items.length + ' نشاط</span><span class="tag">' + P.plan + " خطة · " + P.insp + ' فحص</span><span class="tag">' + P.car + ' نشاط بالسيارة</span>' + (P.save > 0 ? '<span class="tag sv">وفّرت السيارة ' + fm(P.save) + '</span>' : "") + (P.zero ? '<span class="tag o">' + P.zero + " بلا مبلغ</span>" : "") + '<span class="tag o">' + fm(P.km) + ' كم</span><span class="tag o">انتقال ' + fm(P.k.travel) + '</span><span class="tag o">بدل سفر ' + fm(P.k.allow) + '</span></div><div class="tot"><span class="mut sm">الإجمالي</span><b>' + fm(P.sum) + "</b>" + (P.miss ? '<span class="nil">' + P.miss + " بلا سعر</span>" : '<span class="mut sm">جنيه</span>') + "</div></div>";
+    return '<div class="ph"><div class="who">' + PEOPLE.seal(P.key, P.name) + '<div><h2>' + esc(P.name) + '</h2><div class="row" style="margin-top:6px"><span data-cls-slot="' + esc(P.key) + '"></span></div></div></div><div class="row tags"><span class="tag">' + P.visits + ' زيارة · ' + P.items.length + ' نشاط</span><span class="tag">' + P.plan + " خطة · " + P.insp + ' فحص</span><span class="tag">' + P.car + ' نشاط بالسيارة</span>' + (P.save > 0 ? '<span class="tag sv">وفّرت السيارة ' + fm(P.save) + '</span>' : "") + (P.zero ? '<span class="tag o">' + P.zero + " بلا مبلغ</span>" : "") + '<span class="tag o">' + fm(P.km) + ' كم</span><span class="tag o">انتقال ' + fm(P.k.travel) + '</span><span class="tag o">بدل سفر ' + fm(P.k.allow) + '</span></div><div class="tot"><span class="mut sm">الإجمالي</span><b>' + fm(P.sum) + "</b>" + (P.miss ? '<span class="nil">' + P.miss + " بلا سعر</span>" : '<span class="mut sm">جنيه</span>') + "</div></div>";
   }
 
   const PSORT = { sum: p => p.sum, name: p => p.name, v: p => p.visits, save: p => p.save, n: p => p.items.length, car: p => p.car, zero: p => p.zero, travel: p => p.k.travel, class: p => p.k.class, service: p => p.k.service, allow: p => p.k.allow, km: p => p.km };
@@ -234,9 +240,12 @@ const VIEWS = (() => {
     const scope = IO.scopeLabel();
     const nHid = ps.reduce((s, p) => s + p.items.reduce((a, it) => a + it.hid, 0), 0);
     const zeroBtn = pv !== "table" && nHid ? '<button type="button" class="btn sm" id="p-zero" aria-pressed="' + !!S.showZero + '">' + (S.showZero ? "إخفاء البنود الصفرية" : "إظهار " + nHid + " بند صفري") + "</button>" : "";
-    let h = '<section class="p-bar" aria-label="عرض الأفراد"><div class="p-info"><b>' + (picked ? picked + " فرد محدد" : "كل الأفراد") + '</b><span class="mut sm">' + (scope ? esc(scope) : "بدون تصفية إضافية") + ' · غيّر ما يظهر من لوحة <button type="button" class="lnk-t" data-open-filters>التصفية</button></span></div><div class="row p-acts"><div class="seg" id="pview" role="group" aria-label="طريقة العرض"><button data-pv="table" aria-pressed="' + (pv === "table") + '">ملخص</button><button data-pv="statement" aria-pressed="' + (pv === "statement") + '">كشف البنود</button><button data-pv="ledger" aria-pressed="' + (pv === "ledger") + '">حسب الزيارة</button></div><button type="button" class="btn sm' + (S.editMode ? " solid" : "") + '" id="p-edit" aria-pressed="' + S.editMode + '">' + icons.sliders + (S.editMode ? "إنهاء الاستبعاد" : "استبعاد بنود") + '</button>' + zeroBtn + '<button class="btn sm" id="p-xl">' + icons.sheet + 'Excel</button><button class="btn sm solid" id="p-pdf">' + icons.pdf + "كشوف PDF</button></div>" +
+    let h = '<section class="p-bar" aria-label="عرض الأفراد"><div class="p-info"><b>' + (picked ? picked + " فرد محدد" : "كل الأفراد") + '</b><span class="mut sm">' + (scope ? esc(scope) : "بدون تصفية إضافية") + '</span></div>' + (pv === "table" ? "" : PEOPLE.stepper()) + '<div class="row p-acts"><div class="seg" id="pview" role="group" aria-label="طريقة العرض"><button data-pv="table" aria-pressed="' + (pv === "table") + '">ملخص</button><button data-pv="statement" aria-pressed="' + (pv === "statement") + '">كشف البنود</button><button data-pv="ledger" aria-pressed="' + (pv === "ledger") + '">حسب الزيارة</button></div><button type="button" class="btn sm' + (S.editMode ? " solid" : "") + '" id="p-edit" aria-pressed="' + S.editMode + '">' + icons.sliders + (S.editMode ? "إنهاء الاستبعاد" : "استبعاد بنود") + '</button>' + zeroBtn + '<button class="btn sm" id="p-xl">' + icons.sheet + 'Excel</button><button class="btn sm solid" id="p-pdf">' + icons.pdf + "كشوف PDF</button></div>" +
       (S.editMode ? '<p class="note sm lens-tip">' + icons.info + "اضغط علامة الصح بجوار أي زيارة لاستبعادها من المبلغ والكشف والطباعة. المستبعد يظهر مشطوباً هنا فقط.</p>" : "") + "</section>";
-    if (!ps.length) { v.innerHTML = h + emptyBox("لا يوجد أفراد في هذا العرض"); bindPeople(v, pv); return; }
+    const roTop = v.querySelector(".ro-list")?.scrollTop || 0;
+    const split = body => pv === "table" ? body : '<div class="p-split">' + PEOPLE.roster() + '<div class="p-sheets">' + body + "</div></div>";
+    const show = html => { v.innerHTML = html; const ro = v.querySelector(".ro-list"); if (ro) ro.scrollTop = roTop; bindPeople(v, pv); };
+    if (!ps.length) { show(h + split(emptyBox("لا توجد زيارات لهذا الاختيار في الفترة الحالية"))); return; }
     const tot = ps.reduce((s, p) => s + p.sum, 0);
     if (pv === "table") {
       const get = PSORT[psort.k] || PSORT.sum;
@@ -244,25 +253,26 @@ const VIEWS = (() => {
       const th = (k, l, n) => '<th class="' + (n ? "n " : "") + 'sortable' + (psort.k === k ? " on" : "") + '" data-ps="' + k + '" aria-sort="' + (psort.k === k ? (psort.dir > 0 ? "ascending" : "descending") : "none") + '">' + l + (psort.k === k ? '<i class="sd-ar">' + (psort.dir > 0 ? "▲" : "▼") + "</i>" : "") + "</th>";
       const sumK = k => ps.reduce((s, p) => s + p.k[k], 0);
       h += '<section class="panel"><div class="panel-hd"><div><h2>الأفراد</h2><p>' + ps.length + " فرد · " + R.visits.length + " زيارة · " + R.items.length + " نشاط فردي · " + fm(tot) + ' جنيه</p></div></div><div class="tw"><table class="ptbl"><thead><tr>' + th("name", "الاسم") + "<th>الدرجة</th>" + th("v", "زيارات", 1) + th("n", "أنشطة", 1) + th("car", "بالسيارة", 1) + th("save", "وفّرته السيارة", 1) + th("zero", "بلا مبلغ", 1) + th("travel", "انتقال", 1) + th("class", "داخلي", 1) + th("service", "سيرفيس", 1) + th("allow", "بدل سفر", 1) + th("km", "كم", 1) + th("sum", "الإجمالي", 1) + "</tr></thead><tbody>" +
-        list.map(p => '<tr><td><button class="lnk-t" data-go="' + esc(p.key) + '">' + esc(p.name) + "</button></td><td>" + ENG.clsLabel(p, CLS_S) + '</td><td class="n">' + p.visits + '</td><td class="n">' + p.items.length + '</td><td class="n">' + p.car + '</td><td class="n sv">' + z(Math.round(p.save)) + '</td><td class="n">' + z(p.zero) + '</td><td class="n">' + z(p.k.travel) + '</td><td class="n">' + z(p.k.class) + '</td><td class="n">' + z(p.k.service) + '</td><td class="n">' + z(p.k.allow) + '</td><td class="n mut">' + z(p.km) + '</td><td class="n"><b>' + money(p.sum, p.miss) + "</b></td></tr>").join("") +
+        list.map(p => '<tr><td><button class="who-b" data-go="' + esc(p.key) + '">' + PEOPLE.seal(p.key, p.name, "s") + "<span>" + esc(p.name) + "</span></button></td><td>" + ENG.clsLabel(p, CLS_S) + '</td><td class="n">' + p.visits + '</td><td class="n">' + p.items.length + '</td><td class="n">' + p.car + '</td><td class="n sv">' + z(Math.round(p.save)) + '</td><td class="n">' + z(p.zero) + '</td><td class="n">' + z(p.k.travel) + '</td><td class="n">' + z(p.k.class) + '</td><td class="n">' + z(p.k.service) + '</td><td class="n">' + z(p.k.allow) + '</td><td class="n mut">' + z(p.km) + '</td><td class="n"><b>' + money(p.sum, p.miss) + "</b></td></tr>").join("") +
         '<tr class="sumrow"><td colspan="2">الإجمالي</td><td class="n">' + R.visits.length + '</td><td class="n">' + R.items.length + '</td><td class="n">' + ps.reduce((s, p) => s + p.car, 0) + '</td><td class="n">' + fm(Math.round(ps.reduce((s, p) => s + p.save, 0))) + '</td><td class="n">' + ps.reduce((s, p) => s + p.zero, 0) + '</td><td class="n">' + fm(sumK("travel")) + '</td><td class="n">' + fm(sumK("class")) + '</td><td class="n">' + fm(sumK("service")) + '</td><td class="n">' + fm(sumK("allow")) + '</td><td class="n">' + fm(ps.reduce((s, p) => s + p.km, 0)) + '</td><td class="n">' + fm(tot) + "</td></tr></tbody></table></div></section>";
     } else {
       const list = ps.slice(0, S.sheetCap || SHEET_CAP);
-      for (const P of list) h += '<section class="panel person-sheet">' + personHead(P) + (pv === "ledger" ? ledger(P, R) : statement(P, R)) + "</section>";
-      if (ps.length > list.length) h += '<div class="more"><button class="btn" id="p-more">عرض ' + Math.min(SHEET_CAP, ps.length - list.length) + " أفراد آخرين · متبقٍ " + (ps.length - list.length) + "</button></div>";
+      let sheets = "";
+      for (const P of list) sheets += '<section class="panel person-sheet">' + personHead(P) + (pv === "ledger" ? ledger(P, R) : statement(P, R)) + "</section>";
+      if (ps.length > list.length) sheets += '<div class="more"><button class="btn" id="p-more">عرض ' + Math.min(SHEET_CAP, ps.length - list.length) + " أفراد آخرين · متبقٍ " + (ps.length - list.length) + "</button></div>";
+      h += split(sheets);
     }
-    v.innerHTML = h;
-    bindPeople(v, pv);
+    show(h);
   }
 
   function bindPeople(v, pv) {
     v.querySelector("#p-edit").onclick = () => { S.editMode = !S.editMode; if (S.editMode && S.pview === "table") S.pview = "statement"; saveUi(); people(v); };
     v.onclick = e => {
+      if (PEOPLE.click(e, () => people(v))) return;
       const x = e.target.closest("[data-ex]");
       if (x) { const id = x.dataset.ex, it = ENG.M.items.find(o => o.id === id); toggleExcl(it && it.route ? it.route.ids : [id], !S.excl.includes(id)); return; }
       const t = e.target.closest("[data-ps]");
       if (t) { const k = t.dataset.ps; psort = psort.k === k ? { k, dir: -psort.dir } : { k, dir: k === "name" ? 1 : -1 }; people(v); return; }
-      if (e.target.closest("[data-open-filters]")) { S.advOpen = true; saveUi(); FILTERS.sync(); document.getElementById("filter-bar").scrollIntoView({ behavior: "smooth", block: "start" }); return; }
       if (e.target.closest("#p-more")) { S.sheetCap = (S.sheetCap || SHEET_CAP) + SHEET_CAP; people(v); }
     };
     v.querySelector("#pview").onclick = e => { const b = e.target.closest("[data-pv]"); if (b) { S.pview = b.dataset.pv; S.sheetCap = SHEET_CAP; saveUi(); people(v); } };
@@ -305,6 +315,25 @@ const VIEWS = (() => {
   const numInput = (val, attrs) => '<input class="num" type="text" inputmode="decimal" placeholder="—" ' + attrs + ' value="' + (val == null ? "" : val) + '">';
   const parseNum = s => { s = String(s).replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[٫,]/g, ".").trim(); return s === "" || isNaN(+s) ? null : Math.max(0, +s); };
 
+  // The index is built from the panels on the page, so it always matches what is shown.
+  let sObs = null;
+  function settingsIndex(v, navAt) {
+    const nav = v.querySelector(".set-nav"), panels = [...v.querySelectorAll(".set-body .panel")];
+    panels.forEach((p, i) => { if (!p.id) p.id = "set-" + i; });
+    nav.innerHTML = panels.map(p => '<button type="button" data-to="' + p.id + '"' + (p.classList.contains("attn") ? ' class="attn"' : "") + ">" + esc(p.querySelector("h2").textContent) + "</button>").join("");
+    nav.scrollLeft = navAt;
+    const mark = id => nav.querySelectorAll("[data-to]").forEach(b => b.toggleAttribute("aria-current", b.dataset.to === id));
+    nav.onclick = e => { const b = e.target.closest("[data-to]"); if (b) document.getElementById(b.dataset.to).scrollIntoView({ behavior: "smooth", block: "start" }); };
+    sObs && sObs.disconnect();
+    const vis = new Set();
+    sObs = new IntersectionObserver(es => {
+      for (const e of es) e.isIntersecting ? vis.add(e.target) : vis.delete(e.target);
+      const top = panels.find(p => vis.has(p));
+      if (top) mark(top.id);
+    }, { rootMargin: "-110px 0px -55% 0px" });
+    panels.forEach(p => sObs.observe(p));
+  }
+
   function prices(v) {
     const st = S.settings;
     const used = {};
@@ -312,7 +341,7 @@ const VIEWS = (() => {
     const cities = Object.keys(st.prices).sort((a, b) => (TL.latest(st.prices[b]) ?? -1) - (TL.latest(st.prices[a]) ?? -1) || a.localeCompare(b, "ar"));
     const cityMode = st.allowMode === "city";
     const ic = icons;
-    let h = '<section class="panel io-bar"><div class="panel-hd"><div><h2>الملفات</h2></div><div class="row"><button class="btn sm" id="s-tpl">' + ic.dl + 'قالب</button><button class="btn sm" id="s-full">' + ic.sheet + 'تصدير الكل</button><button class="btn sm solid" id="s-imp">' + ic.upload + "استيراد</button></div></div></section>";
+    let h = '<section class="panel io-bar"><div class="panel-hd"><div><h2>استيراد وتصدير</h2></div><div class="row"><button class="btn sm" id="s-tpl">' + ic.dl + 'قالب</button><button class="btn sm" id="s-full">' + ic.sheet + 'تصدير الكل</button><button class="btn sm solid" id="s-imp">' + ic.upload + "استيراد</button></div></div></section>";
 
     const needC = {};
     for (const it of ENG.M.items) if (it.v.city && it.raw.some(l => l.kind === "travel" && l.a == null)) needC[it.v.city] = (needC[it.v.city] || 0) + 1;
@@ -361,8 +390,10 @@ const VIEWS = (() => {
 
     const ppl = Object.entries(st.people).sort((a, b) => a[1].name.localeCompare(b[1].name, "ar"));
     h += '<div class="grid g2"><section class="panel"><div class="panel-hd"><div><h2>درجات الأفراد</h2></div><span id="s-defcls"></span></div><div class="map-grid">' + ppl.map(([k, p]) => '<div class="map-item"><span>' + esc(p.name) + '</span><span data-pcls="' + esc(k) + '"></span></div>').join("") + "</div></section>";
-    h += '<section class="panel"><div class="panel-hd"><div><h2>الملف</h2></div></div><div class="stack"><p class="note">«' + esc(S.sheet) + "» · " + S.raw.length + " صف ← " + ENG.M.visits.length + ' زيارة</p><div class="row"><span class="mut">الورقة المفضلة:</span><input class="txt" id="s-pref" value="' + esc(st.sheetPref) + '"></div><div class="row"><button class="btn sm" id="s-clear">مسح الملف المحمل</button><button class="btn sm" id="s-reset">' + ic.reset + "استعادة الإعدادات الافتراضية</button></div></div></section></div>";
-    v.innerHTML = h;
+    h += '<section class="panel"><div class="panel-hd"><div><h2>الملف الحالي</h2></div></div><div class="stack"><p class="note">«' + esc(S.sheet) + "» · " + S.raw.length + " صف ← " + ENG.M.visits.length + ' زيارة</p><div class="row"><span class="mut">الورقة المفضلة:</span><input class="txt" id="s-pref" value="' + esc(st.sheetPref) + '"></div><div class="row"><button class="btn sm" id="s-clear">مسح الملف المحمل</button><button class="btn sm" id="s-reset">' + ic.reset + "استعادة الإعدادات الافتراضية</button></div></div></section></div>";
+    const navAt = v.querySelector(".set-nav")?.scrollLeft || 0;
+    v.innerHTML = '<div class="set"><nav class="set-nav" aria-label="أقسام الإعدادات"></nav><div class="set-body">' + h + "</div></div>";
+    settingsIndex(v, navAt);
 
     const save = () => { saveSettings(); rebuild(); };
     const redraw = () => { save(); UI.schedule(() => prices(v)); };

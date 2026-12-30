@@ -53,7 +53,6 @@ All costing is done per person per day by `dayPlans()` in `js/engine.js`; stops 
 - Optional: cost by purpose, cost by month, and the table of prices used.
 
 ## What's new (v3)
-- **Banknote palette:** burgundy, note pink, coin gold and a little note blue. The screen colours for both themes are CSS variables at the top of `css/identity.css`; headings use Rakkas (`fonts/rakkas.ttf`, OFL) and all other text uses Readex Pro.
 - **Unified filter board:** replaces the people tabs and the lenses. Every category appears as a row of chips: الغرض · الانتقال · النطاق · الأفراد · المبلغ · نوع البند · نوع الجهة · المسافة · المدينة · الجهة.
   - Within a group, picks combine as **any of** (OR). Across groups they combine as **all of** (AND). You can pick one category, several, or some of each.
   - Each chip shows a live facet count: how many visits you would get if you added it. Chips that would give no results are dimmed.
@@ -73,10 +72,16 @@ All costing is done per person per day by `dayPlans()` in `js/engine.js`; stops 
 - Visits without a row of their own (merged into a route, or nothing due) are counted in a note above the signatures.
 - Open `tests/print.html` in a browser after changing print styles. It checks for missing or cut-off rows, half-empty pages, and that the printed rows add up to the total. Results are in the console.
 
-## Identity (v5)
-- The mark is a gold coin with a milled edge carrying أ, the first letter of the name. `UI.logo()` builds it, `index.html` inlines it for the header, and `images/logo.svg` is the favicon. Over HTTPS, `js/app.js` draws the apple-touch icon from that SVG.
-- Printed reports use the same mark at the same size in fixed print colours: white coin, black letter, burgundy hamza.
-- Illustrations: `images/notes.svg` (start screen), `rosette.svg` (total card), `guilloche.svg` (header edge), `fleet.svg` (car visits), `podium.svg` (ranking), `empty.svg` (no results).
+## Identity (v6)
+- Quiet green-grey surfaces, verdigris accent, a little brass, one deep green plate for the total. Colours for both themes are CSS variables at the top of `css/identity.css`. Headings and large figures use Alexandria (`fonts/display.ttf`, OFL), all other text Readex Pro.
+- The mark is a half disc facing a stack of notes. `UI.logo()` builds it, `index.html` inlines it for the header, `images/logo.svg` is the favicon and the source of the apple-touch icon. Printed reports use it in black and green.
+- `js/engrave.js` draws banknote line engraving live on canvas. The total card's rosette takes its outline from the amounts in view; each person's seal comes from their own amounts across the whole file. It pauses off screen and stays still with reduced motion.
+
+## Finding people (v6)
+- `js/people.js`: a one-tap strip of names under the months (Ctrl/⌘ click adds), and "كل الأفراد", a directory sorted by amount, visits or letter. Tap or type a letter to jump to it.
+- People tab: a roster stays beside the statements, with previous/next buttons and the `J` / `K` keys.
+- Visits: month headings with count and total when sorted by date. Settings: a section index. Car visits: a day calendar; a filled day opens its visits. Ranking: the top three, and movement against the whole file.
+- The filter board now starts closed; a saved choice is kept.
 - Storage keys, export file names and the `ADD-` reference prefix keep their original names so saved data and references stay compatible.
 
 ## Polish & fixes (v3.1)
@@ -102,7 +107,7 @@ One sheet with the header row `اليوم | جهة المرور | الغرض م�
 localStorage only: `addad2.settings` (now also `internalOnce`, `chainTrips`, `mergeTrips`, `hideZero`, `pairs`, `branchService`, and entity location IDs), `addad2.data`, `addad3.ui` (filters, view, exclusions), `addad3.act` (report options), `addad2.theme`. Old `sel` people tabs are migrated into the people filter.
 
 ## Files
-`index.html` · `css/style.css` · `js/{data,xlsx,ui,timeline,engine,picker,filters,io,report,activity,views,app}.js` · `images/` · `tests/sanity.js` (`node tests/sanity.js`: real-tariff scenarios and invariants for the cost rules) · `tests/ui.js` (`npm i --no-save jsdom` then `node tests/ui.js`: boots the real app and drives settings, editor, import/export, reports) · `tests/print.html` (print layout, runs in a browser)
+`index.html` · `css/style.css` · `js/{data,xlsx,ui,engrave,timeline,engine,picker,people,filters,io,report,activity,views,stats,app}.js` · `images/` · `tests/sanity.js` (`node tests/sanity.js`: real-tariff scenarios and invariants for the cost rules) · `tests/ui.js` (`npm i --no-save jsdom` then `node tests/ui.js`: boots the real app and drives settings, editor, import/export, reports) · `tests/print.html` (print layout, runs in a browser)
 
 ## Not yet
 - Old `.xls` format (save as xlsx).

@@ -285,7 +285,8 @@ const FILTERS = (() => {
     const inner = document.createElement("div"); inner.className = "f-adv-in";
     inner.append(ctrls.board);
     adv.append(inner);
-    root.append(r1, r0, adv, r2);
+    ctrls.crew = PEOPLE.strip();
+    root.append(r1, r0, ctrls.crew, adv, r2);
     ctrls.adv = adv;
     ctrls.chips = r2;
     r2.onclick = e => {
@@ -299,7 +300,7 @@ const FILTERS = (() => {
       else S.filters[k] = S.filters[k].filter(x => x !== v);
       changed();
     };
-    if (S.advOpen == null) S.advOpen = !UI.mobile();
+    if (S.advOpen == null) S.advOpen = false;
     if (UI.mobile()) S.advOpen = false;
     sync();
   }
@@ -320,6 +321,7 @@ const FILTERS = (() => {
   function syncChips() {
     if (!ctrls.chips || !ctrls.chips.isConnected) return;
     ctrls.board.sync();
+    ctrls.crew.sync();
     const cs = chips();
     const any = cs.length || S.filters.months.length || S.filters.from;
     const R = currentResult();

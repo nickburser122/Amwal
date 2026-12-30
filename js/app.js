@@ -77,7 +77,8 @@ function applyTheme() {
   const t = S.theme === "system" ? (darkMq.matches ? "dark" : "light") : S.theme;
   document.documentElement.dataset.theme = t;
   const tc = document.querySelector('meta[name="theme-color"]');
-  if (tc) tc.content = t === "dark" ? "#560f29" : "#7a1535";
+  if (tc) tc.content = t === "dark" ? "#0e1514" : "#edf1ef";
+  ENGRAVE.redraw();
   const b = document.getElementById("theme-btn");
   if (b) { b.innerHTML = UI.icons[S.theme === "system" ? "auto" : S.theme === "dark" ? "moon" : "sun"]; b.title = { system: "المظهر: تلقائي", dark: "المظهر: داكن", light: "المظهر: فاتح" }[S.theme]; b.setAttribute("aria-label", b.title); }
 }
@@ -199,6 +200,7 @@ function renderView() {
 let mounted = false;
 function render() {
   UI.close();
+  document.body.dataset.tab = ENG.M.visits.length ? S.tab : "start";
   renderTop();
   const has = ENG.M.visits.length > 0;
   const fb = document.getElementById("filter-bar");
@@ -238,9 +240,9 @@ if (location.protocol === "https:") {
   mark.onload = () => {
     const c = document.createElement("canvas"), g = c.getContext("2d");
     c.width = c.height = 180;
-    g.fillStyle = "#7a1535";
+    g.fillStyle = "#12312d";
     g.fillRect(0, 0, 180, 180);
-    g.drawImage(mark, 14, 14, 152, 152);
+    g.drawImage(mark, 0, 0, 180, 180);
     const l = document.createElement("link");
     l.rel = "apple-touch-icon";
     l.href = c.toDataURL("image/png");

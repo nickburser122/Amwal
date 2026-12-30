@@ -199,6 +199,27 @@ if (require.main === module) {
     check("no script errors (phase 4)", C.errs, []);
     C.w.close();
 
+    const D = await boot();
+    await D.go("visits");
+    // Newest first, 200 rows at a time: only the months of the first batch have headings yet.
+    check("visits: one heading per month", D.$$(".vt .mrow").length, new Set(D.T.ENG.M.visits.slice(-200).map(v => v.m)).size);
+    D.$("[data-cp]").click(); await wait(250);
+    check("strip: one tap filters to that person", D.T.S.filters.people, [D.$("[data-cp]").dataset.cp]);
+    D.$(".crew-all").click(); await wait(100);
+    check("directory lists everyone", D.$$("[data-dp]").length, Object.keys(D.T.ENG.M.meta.people).length);
+    D.$(".crew-all").click();
+    await D.go("people", "statement");
+    check("roster keeps everyone after a pick", D.$$("[data-ro]").length, Object.keys(D.T.ENG.M.meta.people).length + 1);
+    const was = D.T.S.filters.people[0];
+    D.$("[data-step]:not(:disabled)").click(); await wait(250);
+    check("stepper moves to another person", D.T.S.filters.people.length === 1 && D.T.S.filters.people[0] !== was, true);
+    D.$('[data-ro=""]').click(); await wait(250);
+    check("roster returns to everyone", D.T.S.filters.people, []);
+    await D.go("prices");
+    check("settings index covers every panel", D.$$(".set-nav button").length, D.$$(".set-body .panel").length);
+    check("no script errors (finding people)", D.errs, []);
+    D.w.close();
+
     const E = await boot();
     const ek = E.T.ENG.personKey("غادة");
     E.T.S.settings.people[ek] = { name: "غادة", cls: [{ v: 3 }, { from: "2026-04-01", v: 1 }] };

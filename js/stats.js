@@ -3,8 +3,8 @@ const VISIT_STATS = (() => {
   const bar = (n,total) => `<span class="stat-bar"><i style="width:${total ? n*100/total : 0}%"></i></span>`;
   const day = iso => Date.parse(iso)/86400000;
   const rate = n => n == null ? '—' : `${+n.toFixed(2)} يوم`;
-  function table(v,art,title,description,headers,rows,display,summary='') {
-    v.innerHTML = `<section class="panel stats"><div class="panel-hd"><div class="stats-id"><img src="images/${art}.svg" width="200" height="110" alt=""><div><h2>${title}</h2><p>${description}</p></div></div><button class="btn sm" id="stats-export">${icons.sheet}تصدير الجدول</button></div>${summary}<div class="stats-scroll"><table><thead><tr>${headers.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${display.join('')}</tbody></table></div>${!rows.length?'<div class="empty">لا توجد زيارات مطابقة<br><button class="lnk" data-clear-all>مسح التصفية</button></div>':''}</section>`;
+  function table(v,title,description,headers,rows,display,summary='') {
+    v.innerHTML = `<section class="panel stats"><div class="panel-hd"><div><h2>${title}</h2><p>${description}</p></div><button class="btn sm" id="stats-export">${icons.sheet}تصدير الجدول</button></div>${summary}<div class="stats-scroll"><table><thead><tr>${headers.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${display.join('')}</tbody></table></div>${!rows.length?'<div class="empty">لا توجد زيارات مطابقة<br><button class="lnk" data-clear-all>مسح التصفية</button></div>':''}</section>`;
     v.querySelector('#stats-export').onclick = () => UI.download(title+'.xlsx',XL.write([{name:title,cols:headers.map(()=>22),rows:[headers,...rows]}]));
   }
   function cars(v) {
@@ -13,14 +13,16 @@ const VISIT_STATS = (() => {
     const months = new Map();
     for(let m = a.slice(0,7);m<=z.slice(0,7);) {
       const [y,n] = m.split('-').map(Number), next = new Date(Date.UTC(y,n,1)).toISOString().slice(0,7);
-      if (f.from || f.to || !f.months.length || f.months.includes(m)) months.set(m,{n:0,c:0,days:new Set(),span:Math.min(day(next+'-01'),day(z)+1)-Math.max(day(a),day(m+'-01'))});
+      if (f.from || f.to || !f.months.length || f.months.includes(m)) months.set(m,{n:0,c:0,days:new Set(),all:new Map(),span:Math.min(day(next+'-01'),day(z)+1)-Math.max(day(a),day(m+'-01'))});
       m = next;
     }
     for (const visit of R.visits) {
       const group = months.get(visit.m);
       if (!group) continue;
       group.n++;
-      if (R.vm.get(visit).car) {group.c++; group.days.add(visit.d);}
+      const withCar = R.vm.get(visit).car ? 1 : 0;
+      group.all.set(visit.d,(group.all.get(visit.d)||0)+withCar);
+      if (withCar) {group.c++; group.days.add(visit.d);}
     }
     let total=0,span=0,days=0;
     const rows = [...months].map(([m,g])=>{
@@ -29,7 +31,28 @@ const VISIT_STATS = (() => {
       return [MONTH_LABEL[+m.slice(5)-1]+' '+m.slice(0,4),g.n,g.c,g.n?Math.round(100*g.c/g.n)+'%':'—',ds.length,g.c?+(g.span/g.c).toFixed(2):null,ds.length>1?+((day(ds.at(-1))-day(ds[0]))/(ds.length-1)).toFixed(2):null];
     });
     const summary = `<div class="stats-line"><span>بالسيارة <b>${total}</b> من ${R.visits.length} زيارة</span><span>أيام الاستخدام <b>${days}</b></span><span>زيارة بالسيارة كل <b>${rate(total?span/total:null)}</b></span></div>`;
-    table(v,'fleet','زيارات سيارة الهيئة','المعدل = أيام الفترة ÷ زيارات السيارة، بما فيها المختلطة. الفاصل بين أيام الاستخدام المختلفة.',['الشهر','الزيارات','بالسيارة','النسبة','أيام الاستخدام','يوم لكل زيارة','متوسط الفاصل بالأيام'],rows,rows.map(([m,n,c,p,d,r,g])=>`<tr><th>${m}</th><td>${n}</td><td><strong>${c}</strong>${bar(c,n)}</td><td>${p}</td><td>${d}</td><td>${rate(r)}</td><td>${rate(g)}</td></tr>`),summary);
+    table(v,'زيارات سيارة الهيئة','المعدل = أيام الفترة ÷ زيارات السيارة، بما فيها المختلطة. الفاصل بين أيام الاستخدام المختلفة.',['الشهر','الزيارات','بالسيارة','النسبة','أيام الاستخدام','يوم لكل زيارة','متوسط الفاصل بالأيام'],rows,rows.map(([m,n,c,p,d,r,g])=>`<tr><th>${m}</th><td>${n}</td><td><strong>${c}</strong>${bar(c,n)}</td><td>${p}</td><td>${d}</td><td>${rate(r)}</td><td>${rate(g)}</td></tr>`),summary+calendar(months));
+    v.querySelector('.ccal').onclick = e => {
+      const b = e.target.closest('[data-day]');
+      if (!b) return;
+      const back = JSON.stringify(S.filters), d = b.dataset.day;
+      Object.assign(S.filters,{months:[],from:d,to:d,car:['car']});
+      S.tab = 'visits'; saveUi(); render(); scrollTo({top:0});
+      UI.toast('زيارات السيارة يوم '+UI.dlabel(d),{action:'رجوع',onAction:()=>{S.filters=JSON.parse(back); S.tab='cars'; saveUi(); render();}});
+    };
+  }
+  // One line per month, one cell per day: filled when the car went out, outlined when visits were made without it.
+  function calendar(months) {
+    const row = ([m,g]) => {
+      const last = UI.lastDay(+m.slice(0,4),+m.slice(5));
+      let cells = '';
+      for (let i=1;i<=31;i++) {
+        const d = m+'-'+UI.p2(i), c = g.all.get(d);
+        cells += i>last ? '<i class="cd off"></i>' : c ? `<button type="button" class="cd car${c>1?' x2':''}" data-day="${d}" title="${UI.wday(d)} ${UI.dlabel(d)} · ${c} زيارة بالسيارة" aria-label="${UI.dlabel(d)}: ${c} زيارة بالسيارة"></button>` : `<i class="cd${c===0?' out':''}"></i>`;
+      }
+      return `<div class="cr"><b>${MONTH_LABEL[+m.slice(5)-1]} ${m.slice(0,4)}</b>${cells}</div>`;
+    };
+    return `<div class="ccal"><div class="cr cr-h" aria-hidden="true"><b></b>${Array.from({length:31},(_,i)=>`<span>${i+1}</span>`).join('')}</div>${[...months].map(row).join('')}</div><div class="legend ccal-l"><span><i class="cd car"></i>خرجت السيارة</span><span><i class="cd car x2"></i>أكثر من زيارة بالسيارة</span><span><i class="cd out"></i>زيارات بدون السيارة</span></div>`;
   }
   function rank(list) {
     const sorted = [...list].sort((a,b)=>b.visits-a.visits || a.name.localeCompare(b.name,'ar'));
@@ -52,7 +75,9 @@ const VISIT_STATS = (() => {
     }
     const filtered = rank(currentResult().persons);
     const rows = filtered.map(p=>[p.name,p.visits,p.rank,all.get(p.key).visits,all.get(p.key).rank,new Set(p.items.filter(i=>i.p.car).map(i=>i.v.V)).size]);
-    table(v,'podium','ترتيب الأفراد حسب الزيارات','الزيارة الواحدة تُحسب مرة لكل فرد. للمتساوين الترتيب نفسه. الملف كاملًا يشمل المستبعد.',['الفرد','زيارات العرض','ترتيب العرض','زيارات الملف','ترتيب الملف','بالسيارة في العرض'],rows,rows.map(([name,n,r,count,place,c],i)=>`<tr><th><button class="lnk" data-f="people" data-k="${esc(filtered[i].key)}">${esc(name)}</button></th><td>${n}${bar(n,filtered[0].visits)}</td><td><strong>${r}</strong></td><td>${count}</td><td>${place}</td><td>${c}</td></tr>`));
+    const lead = filtered.length > 2 ? `<div class="lead">${filtered.slice(0,3).map(p=>`<button type="button" data-f="people" data-k="${esc(p.key)}">${PEOPLE.seal(p.key,p.name)}<span><small>الترتيب ${p.rank}</small><b>${esc(p.name)}</b></span><strong>${p.visits}<small>زيارة</small></strong></button>`).join('')}</div>` : '';
+    const move = (r,place) => r===place ? '' : `<small class="mv" title="مقارنة بترتيب الملف كاملًا">${r<place?'▲':'▼'} ${Math.abs(place-r)}</small>`;
+    table(v,'ترتيب الأفراد حسب الزيارات','الزيارة الواحدة تُحسب مرة لكل فرد. للمتساوين الترتيب نفسه. الملف كاملًا يشمل المستبعد.',['الفرد','زيارات العرض','ترتيب العرض','زيارات الملف','ترتيب الملف','بالسيارة في العرض'],rows,rows.map(([name,n,r,count,place,c],i)=>`<tr><th><button class="lnk" data-f="people" data-k="${esc(filtered[i].key)}">${esc(name)}</button></th><td>${n}${bar(n,filtered[0].visits)}</td><td><strong>${r}</strong>${move(r,place)}</td><td>${count}</td><td>${place}</td><td>${c}</td></tr>`),lead);
   }
   return {cars,ranking};
 })();
