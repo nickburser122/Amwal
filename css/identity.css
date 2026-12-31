@@ -222,7 +222,7 @@ body[data-tab=people] .f-crew{display:none}
 .statement tr.nomoney td.n,.ledger tr.nomoney td.n,.vt tr.nomoney td.n{background:repeating-linear-gradient(135deg,var(--ln2) 0 1px,transparent 1px 7px),var(--pn2)}
 .z-amt,.nomoney td.n>b,.nomoney td.c-amt>span{display:inline-block;padding:0 9px;border:1px dashed var(--mu);border-radius:6px;background:var(--pn);color:var(--mk2);font-weight:500}
 
-.set{display:grid;grid-template-columns:196px minmax(0,1fr);gap:22px;align-items:start}
+.set-layout{display:grid;grid-template-columns:196px minmax(0,1fr);gap:22px;align-items:start}
 .set-nav{position:sticky;top:calc(var(--bar) + 12px);display:flex;flex-direction:column;gap:2px;max-height:calc(100vh - var(--bar) - 28px);overflow:auto;scrollbar-width:none}
 .set-nav button{flex:none;padding:10px 16px;border-radius:999px;text-align:start;font-size:14.5px;color:var(--mu);transition:color .15s,background .15s}
 .set-nav button:hover{color:var(--mk)}
@@ -306,7 +306,7 @@ button.cd:hover{outline:2px solid var(--mk);outline-offset:1px}
 #view .kpis:not(.sub){grid-template-columns:repeat(6,minmax(0,1fr))}
 #view .kpi:not(.hero){grid-column:span 2}
 #view .kpi:nth-child(n+5){grid-column:span 3}
-.p-split,.set{grid-template-columns:minmax(0,1fr);gap:12px}
+.p-split,.set-layout{grid-template-columns:minmax(0,1fr);gap:12px}
 .roster{position:static;max-height:none;min-width:0}
 .roster .seg{display:inline-flex}
 .ro-list{display:flex;gap:6px;padding-bottom:4px}

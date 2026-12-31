@@ -21,6 +21,7 @@ const clone = o => JSON.parse(JSON.stringify(o));
 ctx.S.settings = clone(DEFAULT_SETTINGS);
 const BLANK = { months: [], from: "", to: "", purp: [], car: [], zone: [], people: [], cities: [], types: [], ents: [], bands: [], amt: [], kinds: [], q: "" };
 const P = c => ctx.TL.at(DEFAULT_SETTINGS.prices[c],D);
+const SVC = () => ctx.TL.at(DEFAULT_SETTINGS.servicePrice,D);
 const CLS3 = 7.5, CLS12 = 10;
 
 function run(rows, patch = {}) {
@@ -48,6 +49,9 @@ function check(name, got, want) {
 }
 
 const KD = "كفر الدوار", AH = "أبو حمص", IT = "إيتاي البارود", MH = "المحمودية", AX = "الإسكندرية";
+check('service fare before cutover',ctx.TL.at(DEFAULT_SETTINGS.servicePrice,'2026-12-09'),6.5);
+check('service fare from 10 Dec',ctx.TL.at(DEFAULT_SETTINGS.servicePrice,'2026-12-10'),7);
+check('central exchange has no cost',DEFAULT_SETTINGS.zeroEntities.includes('سنترال دمنهور'),true);
 check('cutover last old',ctx.TL.at(DEFAULT_SETTINGS.prices[KD],'2026-12-09'),20.5);
 check('cutover first new (10 Dec takes the revised rate)',ctx.TL.at(DEFAULT_SETTINGS.prices[KD],'2026-12-10'),22.75);
 check('diacritics and digits',ctx.NZ('إِدْكـو ٢'),ctx.NZ('ادكو 2'));
@@ -103,7 +107,7 @@ R = run([row(D, ENT.kd1, "ميسرة"), row(D, ENT.ah, "ميسرة"), row(D, "م
 check("S6 A→B→A uses the pair price twice", R.total, P(KD) + 10 + 10 + P(KD) + CLS3);
 
 R = run([row(D, ENT.dmn, "ميسرة"), row(D, ENT.itay, "ميسرة")]);
-check("S7 Damanhour stop stays on service price and is outside the chain", R.total, 2 * DEFAULT_SETTINGS.servicePrice + 2 * P(IT) + CLS3);
+check("S7 Damanhour stop stays on service price and is outside the chain", R.total, 2 * SVC() + 2 * P(IT) + CLS3);
 check("S7 single outside stop → no estimate", R.est, 0);
 
 R = run([row(D, ENT.kd1, ["ميسرة", "اباظة"]), row(D, ENT.ah, "ميسرة")], { pairs: { [pk(KD, AH)]: 10 } });
@@ -439,7 +443,7 @@ for (const seed of [7, 99, 2026]) {
       carAllowance: mapOf(DEFAULT_SETTINGS.carAllowance, split),
       km: mapOf(DEFAULT_SETTINGS.km, split),
       allow: mapOf(DEFAULT_SETTINGS.allow, split),
-      servicePrice: split(DEFAULT_SETTINGS.servicePrice),
+      servicePrice: split(SVC()),
       pairs: mapOf(pairs, split),
       people: mapOf(DEFAULT_SETTINGS.people, p => ({ ...p, cls: split(p.cls) }))
     };
@@ -469,7 +473,7 @@ check("شلتوت is first class by default", DEFAULT_SETTINGS.people["شلتو�
   R = run(rows.slice(0, 2), { entities: { [ctx.NZ(ENT.kd2)]: { locationId: 700 } } });
   check("editing the location number splits the plan visit", R.visits.length, 2);
   R = run([row(D, "دمنهور الشاملة", "ميسرة", { g }), row(D, "المنطقة الثانية", "ميسرة", { g })]);
-  check("former Damanhour name keeps service exception and shares building", [R.visits.length, R.total], [1, 4 * DEFAULT_SETTINGS.servicePrice]);
+  check("former Damanhour name keeps service exception and shares building", [R.visits.length, R.total], [1, 4 * SVC()]);
   check("source entity display preserved", R.visits[0].ents.includes("دمنهور الشاملة"), true);
   R = run([row(D, "المنطقة الثالثة", "ميسرة", { g }), row(D, "ايتاي البارود قوي عاملة", "ميسرة", { g })]);
   check("third region shares the Itay building", [R.visits.length, R.total], [1, 2 * P(IT) + CLS3]);
@@ -477,7 +481,7 @@ check("شلتوت is first class by default", DEFAULT_SETTINGS.people["شلتو�
   const off = run(departureRows).total;
   R = run(departureRows, { branchService: true });
   const service = R.items.flatMap(it => it.raw).filter(l => l.t === "من الفرع الي الموقف");
-  check("departure service charges one unit, once for the eligible person", [R.total - off, service.length, service[0]?.q], [DEFAULT_SETTINGS.servicePrice, 1, 1]);
+  check("departure service charges one unit, once for the eligible person", [R.total - off, service.length, service[0]?.q], [SVC(), 1, 1]);
   check("merge retains same-row visits with distinct transport", ENG.mergeRows([rows[0]], [{ ...rows[0], car: true }]).rows.length, 2);
 }
 

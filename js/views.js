@@ -390,7 +390,7 @@ const VIEWS = (() => {
     h += '<div class="grid g2"><section class="panel"><div class="panel-hd"><div><h2>درجات الأفراد</h2></div><span id="s-defcls"></span></div><div class="map-grid">' + ppl.map(([k, p]) => '<div class="map-item"><span>' + esc(p.name) + '</span><span data-pcls="' + esc(k) + '"></span></div>').join("") + "</div></section>";
     h += '<section class="panel"><div class="panel-hd"><div><h2>الملف الحالي</h2></div></div><div class="stack"><p class="note">«' + esc(S.sheet) + "» · " + S.raw.length + " صف ← " + ENG.M.visits.length + ' زيارة</p><div class="row"><span class="mut">الورقة المفضلة:</span><input class="txt" id="s-pref" value="' + esc(st.sheetPref) + '"></div><div class="row"><button class="btn sm" id="s-clear">مسح الملف المحمل</button><button class="btn sm" id="s-reset">' + ic.reset + "استعادة الإعدادات الافتراضية</button></div></div></section></div>";
     const navAt = v.querySelector(".set-nav")?.scrollLeft || 0;
-    v.innerHTML = '<div class="set"><nav class="set-nav" aria-label="أقسام الإعدادات"></nav><div class="set-body">' + h + "</div></div>";
+    v.innerHTML = '<div class="set-layout"><nav class="set-nav" aria-label="أقسام الإعدادات"></nav><div class="set-body">' + h + "</div></div>";
     settingsIndex(v, navAt);
 
     const save = () => { saveSettings(); rebuild(); };

@@ -73,9 +73,9 @@ const IO = (() => {
     const op = findSheet(sheets, "خيارات");
     if (op) out.push({ key: "options", label: "خيارات الحساب والعرض", n: body(op).length, apply: st => { for (const r of body(op)) { const o = OPTIONS.find(([, l]) => NZ(l) === NZ(r[0])); if (o && (o[0] !== "hideZero" || savedV >= 13)) st[o[0]] = bool(r[1]); } } });
     const sv = findSheet(sheets, "سعر السيرفيس");
-    if (sv) out.push({ key: "service", label: "سعر السيرفيس" + skipNote(body(sv), 1, 2), n: body(sv).length, apply: st => { const pa = acc(); for (const r of body(sv)) { const d = dateOf(r[1], r[2]); if (d.bad) continue; pa.add("s", per(num(r[0]), d)); } pa.each((k, v) => st.servicePrice = v); } });
+    if (sv) out.push({ key: "service", label: "سعر السيرفيس" + skipNote(body(sv), 1, 2), n: body(sv).length, apply: st => { const pa = acc(); for (const r of body(sv)) { const d = dateOf(r[1], r[2]); if (d.bad) continue; pa.add("s", per(num(r[0]), d)); } pa.each((k, v) => st.servicePrice = savedV < 14 ? datedService(v) : v); } });
     const z = findSheet(sheets, "بدون تكلفة");
-    if (z) out.push({ key: "zero", label: "جهات بدون تكلفة", n: body(z).length, apply: st => { st.zeroEntities = body(z).map(r => String(r[0] || "").trim()).filter(Boolean); } });
+    if (z) out.push({ key: "zero", label: "جهات بدون تكلفة", n: body(z).length, apply: st => { const list = body(z).map(r => String(r[0] || "").trim()).filter(Boolean); st.zeroEntities = savedV < 14 ? withCentral(list) : list; } });
     const x = findSheet(sheets, "استثناءات السيرفيس");
     if (x) out.push({ key: "exc", label: "استثناءات السيرفيس", n: body(x).length, apply: st => { st.exceptions = body(x).map(r => ({ name: entityRuleName(String(r[0] || "").trim()), count: num(r[1]) || 4 })).filter(o => o.name); } });
     const q = findSheet(sheets, "خطوط المدن");

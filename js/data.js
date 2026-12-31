@@ -45,7 +45,9 @@ const onlyPaidVisits = f => f.amt?.length === 1 && f.amt[0] === "pos";
 
 const TARIFF = [["حوش عيسى", 18], ["النوبارية", 28], ["أبو المطامير", 27], ["الكوم الأخضر", 17], ["نبية وخلص", 11.5], ["زاوية غزال", 10.5], ["سحالي", 7], ["المسين", 11.5], ["الشوكة الحاجر (أبو الشقاف)", 17], ["الشوكة", 11.5], ["البرنوجي", 12.75], ["محطة الحرية", 11.5], ["نشتال", 8], ["طرايا بابا", 9], ["الإبراهيمية", 7], ["كفران حميديه", 11.5], ["المصافيف", 9], ["الزمانية", 11.5], ["الصدارة", 11.5], ["كفر سنطيس", 9], ["منية عطية", 8], ["دسونس أم دينار", 7], ["سنطيس", 9], ["القاهرة", 8.5], ["إيتاي البارود", 18], ["رشيد", 34.5], ["الإسكندرية", 31], ["طنطا", 34.5], ["كفر الدوار", 20.5], ["أبو حمص", 13.5], ["كوم حمادة", 23], ["الدلنجات", 18], ["بدر", 35.5], ["الدكر", 23], ["أفنية", 23], ["المحمودية", 18], ["دسوق", 16], ["شبراخيت", 18], ["لقانة", 12.75], ["فرنوي", 10], ["السكة أبو هواش", 10], ["البيضا", 7], ["الخلايلة", 7], ["نظارة سماديس", 11.5], ["المدير", 9], ["المنشية", 7], ["عبد الجليل", 7], ["الخمسين", 7], ["فورة", 20.5], ["سرسيس", 6.5], ["النقل الداخلي", 5]];
 const TARIFF_DATE = "مارس 2026";
-const SERVICE_TARIFF = 6.5;
+const SERVICE_TARIFF_OLD = 6.5;
+const SERVICE_TARIFF = [{ to: '2026-12-09', v: SERVICE_TARIFF_OLD }, { from: '2026-12-10', v: 7 }];
+const CENTRAL = "سنترال دمنهور";
 
 const CITY_DEFS = [
   ["القاهرة", 85, 155.2, true],
@@ -76,7 +78,7 @@ const CITY_DEFS = [
 const CITY_KM = Object.fromEntries(CITY_DEFS.map(d => [d[0], d[2]]));
 const CITY_ALLOW = Object.fromEntries(CITY_DEFS.map(d => [d[0], d[3]]));
 const FAR_KM = 65;
-const ZERO_ENTITIES = ["ادارة الفرع", "الملحق", "الشئون القانونية", "اللجنة الطبية", "الشرطة"];
+const ZERO_ENTITIES = ["ادارة الفرع", "الملحق", "الشئون القانونية", "اللجنة الطبية", "الشرطة", CENTRAL];
 
 const TARIFF_MAP = Object.fromEntries(TARIFF.map(([n, p]) => [NZ(n), p]));
 const CITY_FORMS = (() => {
@@ -323,9 +325,11 @@ const TL = (() => {
 const DEFAULT_PEOPLE = { "اباظة": 1, "لبنى": 1, "أماني": 1, "غادة": 1, "شوقي": 2, "شلتوت": 1, "هنداوي": 1, "أديب": 1, "صبحي": 1 };
 
 const DEC_RATES = { 'القاهرة':94, 'وادي النطرون':96, 'شبين الكوم':59, 'النوبارية':42, 'بدر':39.5, 'رشيد':38, 'الإسكندرية':34.5, 'كفر الشيخ':50, 'البيضا':31.75, 'قليشان':27, 'إدكو':25.5, 'كوم حمادة':25.5, 'إدفينا':25.5, 'أبو المطامير':24.5, 'كفر الدوار':22.75, 'شبراخيت':20, 'إيتاي البارود':20, 'الدلنجات':20, 'حوش عيسى':20, 'المحمودية':20, 'الرحمانية':17.75, 'أبو حمص':15, 'شرنوب':12.75 };
+const withCentral = list => list.some(z => NZ(z) === NZ(CENTRAL)) ? list : [...list, CENTRAL];
+const datedService = v => v === SERVICE_TARIFF_OLD ? TL.periods(SERVICE_TARIFF) : v;
 const datedPrice = (city,price) => [{to:'2026-12-09',v:price},{from:'2026-12-10',v:DEC_RATES[city]}];
 const DEFAULT_SETTINGS = {
-  v: 13,
+  v: 14,
   entities: {},
   org: { name: "الهيئة العامة للتأمين الصحي", branch: "فرع البحيرة", title: "كشف بدلات الانتقال والسفر", signs: ["المختص", "المراجع", "مدير الإدارة"] },
   prices: Object.fromEntries(CITY_DEFS.map(([c,p]) => [c,datedPrice(c,p)])),
@@ -345,7 +349,7 @@ const DEFAULT_SETTINGS = {
   hideZero: false,
   pairs: {},
   branchService: false,
-  servicePrice: SERVICE_TARIFF,
+  servicePrice: TL.periods(SERVICE_TARIFF),
   serviceDefault: 2,
   exceptionsOn: true,
   exceptions: [{ name: "دمنهور الشاملة", count: 4 }, { name: "المنطقة الثانية", count: 4 }, { name: "دمنهور قوي عاملة", count: 4 }, { name: "دمنهور مسائي", count: 4 }, { name: "ادارة المنطقة الثانية", count: 4 }],

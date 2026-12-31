@@ -40,6 +40,10 @@ function loadStore() {
         }
       }
       if (v < 13) S.settings.hideZero = false;
+      if (v < 14) {
+        S.settings.servicePrice = datedService(S.settings.servicePrice);
+        S.settings.zeroEntities = withCentral(S.settings.zeroEntities);
+      }
       if (v < base.v) saveSettings();
     } else S.settings = base;
   } catch (e) { S.settings = base; }

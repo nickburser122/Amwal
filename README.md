@@ -4,12 +4,13 @@ Formerly Mishwar (مشوار) and Addad (عدّاد).
 
 Works out travel allowances (بدلات المرور) from the inspection-visits Excel sheet and produces visit-activity reports. Plain JS, no libraries, runs entirely in the browser.
 
-## Offline edition · settings 13
+## Offline edition · settings 14
 
-Open `index.html` directly with the entire folder present. All fonts (Rubik, IBM Plex Sans Arabic, Readex Pro; OFL), scripts and images are local. On HTTPS, `offline.js` caches the application after a successful first visit. Bump its version on each release (currently 17.0). If the cache is unavailable it uses the network, and an uncached page opened offline falls back to the app. Nothing is sent to a server for processing. Existing storage keys below are retained. No new public URL.
+Open `index.html` directly with the entire folder present. All fonts (Rubik, IBM Plex Sans Arabic, Readex Pro; OFL), scripts and images are local. On HTTPS, `offline.js` caches the application after a successful first visit. Bump its version on each release (currently 17.1). If the cache is unavailable it uses the network, and an uncached page opened offline falls back to the app. Nothing is sent to a server for processing. Existing storage keys below are retained. No new public URL.
 
 - `js/worker.js` reads Excel and CSV files in a background worker. If the worker cannot start (for example when `index.html` is opened directly from disk), fails, or takes over 30 seconds, `js/io.js` reads the file on the page instead.
 - `css/identity.css` provides screen styles inside `@media screen`; print styles live in `css/style.css`. The price appendix now gives dated return fares alongside dated one-way fares.
+- The default Damanhour service fare is 6.5 through 2026-12-09 and 7 from 2026-12-10. `سنترال دمنهور` is a default zero-cost entity. Settings and backups older than version 14 that still hold the old 6.5 default are upgraded and gain that entity; other fares are kept.
 - `js/stats.js`: Alt+5 opens monthly car use. The numerator for days per car visit is the calendar span selected (default: first through last uploaded visit, clipped to selected months). Mixed visits count once if a matching car activity remains. The gap statistic averages elapsed days between distinct usage dates in each month. No vehicle identity is present in the source. Alt+6 compares current counts and competition ranks with the whole upload including excluded activities. Both tables export XLSX.
 - All 23 built-in city fares use the previous rate through 2026-12-09 and the revised rate from 2026-12-10 (10 December is the first day at the new rate). Existing or legacy workbook scalar fares equal to the previous defaults are upgraded; other custom prices and timelines remain authoritative. New backup workbooks mark the settings version to preserve intentional single-rate overrides.
 - Arabic matching normalizes presentation forms, diacritics, digits and spacing. Search supports reordered terms and small typos. Entity labels are not rewritten. Building identifiers preserve known shared sites.

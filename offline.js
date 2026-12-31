@@ -1,5 +1,5 @@
 const prefix = 'addad:'+self.registration.scope+':';
-const version = prefix+'17.0';
+const version = prefix+'17.1';
 const files = ['index.html','css/style.css','css/identity.css','images/logo.svg',...['light','regular','medium','semibold','bold'].map(n=>'fonts/'+n+'.ttf'),...['rubik-arabic','rubik-latin','plex-arabic-400','plex-arabic-500','plex-arabic-600','plex-latin-400','plex-latin-500','plex-latin-600'].map(n=>'fonts/'+n+'.woff2'),...['data','xlsx','worker','ui','coins','timeline','engine','picker','people','filters','io','report','activity','views','stats','app'].map(n=>'js/'+n+'.js')];
 const assets = new Set(files.map(f=>new URL(f,self.registration.scope).href));
 const home = new URL('index.html',self.registration.scope).href;
